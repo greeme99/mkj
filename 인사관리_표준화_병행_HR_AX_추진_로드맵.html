@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>인사관리 표준화 병행 HR AX 추진 로드맵 V2.2</title>
+<style>
+:root{
+  --bg:#f4f7fb;
+  --panel:#ffffff;
+  --ink:#172033;
+  --muted:#667085;
+  --line:#dfe6ef;
+  --navy:#173a63;
+  --blue:#2f6fed;
+  --sky:#eaf3ff;
+  --green:#178f65;
+  --amber:#c78210;
+  --red:#c84646;
+  --shadow:0 8px 24px rgba(26,45,75,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.6;
+}
+a{color:inherit;text-decoration:none}
+header{
+  background:linear-gradient(135deg,#15365d,#265b92);
+  color:#fff;
+  padding:54px 24px 42px;
+}
+.hero{max-width:1240px;margin:auto}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.8;font-weight:700}
+h1{font-size:clamp(29px,4vw,48px);line-height:1.18;margin:8px 0 16px}
+.hero p{max-width:920px;font-size:17px;opacity:.94;margin:0}
+.hero-tags{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.tag{
+  padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.2);font-size:13px
+}
+nav{
+  position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);
+  border-bottom:1px solid var(--line);backdrop-filter:blur(8px)
+}
+.nav-inner{max-width:1240px;margin:auto;display:flex;gap:6px;overflow:auto;padding:10px 16px}
+.nav-inner a{white-space:nowrap;padding:8px 12px;border-radius:8px;font-size:14px;color:#44506a}
+.nav-inner a:hover{background:#eef4fb;color:var(--navy)}
+main{max-width:1240px;margin:0 auto;padding:28px 18px 70px}
+section{margin:26px 0 36px}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow);padding:24px
+}
+h2{font-size:25px;margin:0 0 14px;color:#15365d}
+h3{font-size:18px;margin:22px 0 10px;color:#244d78}
+.lead{font-size:17px;color:#3b465a}
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi-card{padding:18px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.kpi-label{font-size:13px;color:var(--muted)}
+.kpi-value{font-size:28px;font-weight:800;color:var(--navy);margin-top:3px}
+.kpi-note{font-size:12px;color:var(--muted)}
+.quote{
+  background:#edf5ff;border-left:5px solid var(--blue);padding:18px 20px;
+  border-radius:10px;font-size:18px;font-weight:700;color:#173a63
+}
+.flow{
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:18px 0
+}
+.flow .node{
+  padding:11px 14px;border-radius:10px;background:#f2f6fb;border:1px solid #d8e3f0;
+  font-weight:700;font-size:14px
+}
+.flow .arrow{font-size:20px;color:#8091a6}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:11px 10px;text-align:left;vertical-align:top}
+th{background:#f6f8fb;color:#3a4860;font-weight:700}
+.phase{
+  border-left:5px solid var(--blue);background:#fff;padding:20px;border-radius:14px;border-top:1px solid var(--line);
+  border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:14px 0
+}
+.phase-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.phase-no{font-size:12px;font-weight:800;color:var(--blue);letter-spacing:.07em}
+.phase-title{font-size:20px;font-weight:800;color:#173a63}
+.phase-period{font-size:13px;padding:5px 9px;background:#eef4fb;border-radius:999px;color:#35526f;white-space:nowrap}
+ul{padding-left:20px}
+.badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.b-p1{background:#ffe9e9;color:#a83434}.b-p2{background:#fff3d7;color:#8b5d00}.b-p3{background:#e8f3ff;color:#24599a}
+.assess-toolbar{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:16px 0
+}
+.btn{
+  border:none;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer;
+  background:var(--navy);color:#fff
+}
+.btn.secondary{background:#e8eef5;color:#213c5d}
+.btn.danger{background:#fff0f0;color:#aa3535;border:1px solid #ffd4d4}
+.legend{display:flex;gap:8px;flex-wrap:wrap}
+.legend span{font-size:12px;padding:5px 8px;background:#f5f7fa;border-radius:7px;color:#526075}
+.check-group{margin-top:24px}
+.check-group-title{
+  display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#eef4fb;
+  color:#173a63;border-radius:10px;font-weight:800
+}
+.assess-table select,.assess-table input{
+  width:100%;padding:7px 8px;border:1px solid #ccd6e2;border-radius:7px;background:#fff;font:inherit
+}
+.assess-table td:nth-child(1){min-width:240px}
+.assess-table td:nth-child(2){min-width:110px}
+.assess-table td:nth-child(3){min-width:180px}
+.assess-table td:nth-child(4){min-width:180px}
+.score-chip{font-weight:800;color:var(--navy)}
+.progress{
+  height:10px;border-radius:999px;background:#e8edf4;overflow:hidden;margin-top:7px
+}
+.progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#65a8ff,#235fbc)}
+.dimension-card{padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.dimension-name{font-weight:800;color:#243f61}
+.dimension-score{font-size:26px;font-weight:800;margin-top:2px}
+.maturity{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px
+}
+.level{padding:14px 12px;border-radius:10px;border:1px solid var(--line);background:#fafbfd}
+.level strong{display:block;color:#173a63}
+.priority-matrix{
+  display:grid;grid-template-columns:1fr 1fr;gap:14px
+}
+.matrix-cell{padding:18px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.matrix-cell.high{background:#fff5f5;border-color:#ffd6d6}
+.matrix-cell.quick{background:#eef9f5;border-color:#cfeee1}
+footer{color:#718096;text-align:center;font-size:12px;padding:25px 10px}
+.small{font-size:13px;color:var(--muted)}
+
+.pred-intro{
+  display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin:16px 0 20px
+}
+.pred-note{background:#f6f9fd;border:1px solid var(--line);border-radius:12px;padding:16px}
+.pred-question{
+  border:1px solid var(--line);border-radius:14px;background:#fff;padding:18px;margin:12px 0
+}
+.pred-qno{font-size:12px;font-weight:800;color:var(--blue);letter-spacing:.05em}
+.pred-qtext{font-size:16px;font-weight:800;color:#233e60;margin:3px 0 6px}
+.pred-example{font-size:12px;color:var(--muted);background:#f8fafc;border-radius:8px;padding:8px 10px;margin:7px 0 12px}
+.choice-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.choice{
+  border:1px solid #d8e1ec;border-radius:10px;padding:10px 11px;cursor:pointer;background:#fbfcfe;
+  font-size:13px;display:flex;gap:7px;align-items:flex-start
+}
+.choice:hover{border-color:#8fb3e4;background:#f3f8ff}
+.choice input{margin-top:3px}
+.pred-free textarea{
+  width:100%;min-height:120px;border:1px solid #ccd6e2;border-radius:10px;padding:12px;font:inherit;resize:vertical
+}
+.pred-actions{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
+.pred-result{
+  display:none;margin-top:20px;border:1px solid #cfe0f4;background:#f7fbff;border-radius:14px;padding:20px
+}
+.pred-result.show{display:block}
+.status-pill{display:inline-block;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:800}
+.s-l0{background:#ffe7e7;color:#a53737}.s-l05{background:#fff2d8;color:#8d5b00}.s-l1{background:#e7f4ee;color:#17704f}
+.generated-ps td:first-child{font-weight:800;width:150px;color:#2f4c70}
+.roadmap-focus{border-left:4px solid var(--blue);padding:10px 14px;background:#fff;border-radius:8px;margin-top:12px}
+.skip-box{background:#fff8e8;border:1px solid #f0ddb0;border-radius:12px;padding:14px}
+
+.arch-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.arch-node{padding:14px;border-radius:12px;border:1px solid var(--line);background:#fbfdff}
+.arch-node b{display:block;color:#173a63;margin-bottom:4px}
+.trace{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:14px 0}
+.trace span{background:#eef4fb;border:1px solid #d8e3f0;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700}
+.trace i{font-style:normal;color:#8aa0b8}
+.wave-card{border:1px solid var(--line);border-radius:14px;padding:18px;background:#fff}
+.wave-title{font-size:18px;font-weight:800;color:#173a63}
+.wave-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.guide-block{border-left:5px solid #315f98;background:#fff;border-radius:12px;padding:18px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:14px 0}
+.decision{background:#fff9e9;border:1px solid #eddca9;border-radius:12px;padding:16px}
+.reference{background:#f4fbf8;border:1px solid #cfe8dc;border-radius:12px;padding:16px}
+.status-ok{color:#16724f;font-weight:800}.status-need{color:#a66a00;font-weight:800}
+.package-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.package-item{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fafcff}
+.package-item strong{display:block;color:#234a74}
+@media(max-width:900px){.arch-map,.package-grid{grid-template-columns:1fr}}
+
+@media(max-width:900px){
+  .pred-intro,.choice-row{grid-template-columns:1fr}
+}
+
+@media(max-width:900px){
+  .grid-4,.grid-3,.grid-2{grid-template-columns:1fr}
+  .priority-matrix{grid-template-columns:1fr}
+  .maturity{grid-template-columns:1fr}
+  .phase-head{display:block}.phase-period{display:inline-block;margin-top:8px}
+}
+@media print{
+  nav,.assess-toolbar .btn{display:none!important}
+  body{background:#fff}
+  .card,.phase{box-shadow:none;break-inside:avoid}
+  main{max-width:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hero">
+    
+    <h1>인사관리 표준화 병행 HR AX 추진 로드맵</h1>
+    <p>수작업·개인경험 중심의 HRM/HRD 업무를 표준 프로세스, 규정, 매뉴얼, 시스템 관점에서 진단하고, 핵심 업무부터 단계적으로 표준화·디지털화·자동화·AI 적용으로 전환하기 위한 실행 가이드입니다.</p>
+    <div class="hero-tags">
+      <span class="tag">Standard First</span><span class="tag">Phased Approach</span><span class="tag">HRM + HRD</span>
+      <span class="tag">Tiny MVP → Pilot → Scale</span><span class="tag">Data-driven HR</span><span class="tag">AI-enabled HR</span>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#overview">프로젝트 개요</a>
+    <a href="#prediagnosis">사전 진단</a>
+    <a href="#problem">Problem Statement</a>
+    <a href="#asis">AS-IS</a>
+    <a href="#principles">추진 원칙</a>
+    <a href="#roadmap">단계별 로드맵</a>
+    <a href="#assessment">현 수준 진단</a>
+    <a href="#standardization-architecture">표준화 구조</a>
+    <a href="#wave1">1차 표준화 Wave</a>
+    <a href="#attendance-guide">근태 실행가이드</a>
+    <a href="#aiapply">AI 적용</a>
+    <a href="#implementation">구현</a>
+    <a href="#mvp">MVP 범위</a>
+    <a href="#validation">검증 계획</a>
+    <a href="#operation">운영 계획</a>
+    <a href="#actions">다음 액션</a>
+  </div>
+</nav>
+
+<main>
+<section id="overview">
+  <div class="card">
+    <h2>1. 프로젝트 개요</h2>
+    <p class="lead"><strong>목표:</strong> 인사관리의 기준과 실행체계를 먼저 정립한 뒤, 데이터·시스템·자동화·AI를 단계적으로 연결하여 안정적인 HR Operating System을 구축합니다.</p>
+    <div class="quote">HR AX의 출발점은 AI가 아니라 ‘표준화된 HR 업무체계’입니다.</div>
+    <div class="flow">
+      <div class="node">규정 / 업무규칙</div><div class="arrow">→</div>
+      <div class="node">표준 프로세스</div><div class="arrow">→</div>
+      <div class="node">SOP / 매뉴얼</div><div class="arrow">→</div>
+      <div class="node">데이터</div><div class="arrow">→</div>
+      <div class="node">시스템</div><div class="arrow">→</div>
+      <div class="node">자동화</div><div class="arrow">→</div>
+      <div class="node">AI</div>
+    </div>
+    <div class="grid grid-4">
+      <div class="kpi-card"><div class="kpi-label">현재 추정 수준</div><div class="kpi-value">L0~L1</div><div class="kpi-note">개인·수작업 / 일부 문서·ERP 기록</div></div>
+      <div class="kpi-card"><div class="kpi-label">단기 목표</div><div class="kpi-value">L2</div><div class="kpi-note">표준 프로세스·규정·SOP 정착</div></div>
+      <div class="kpi-card"><div class="kpi-label">중기 목표</div><div class="kpi-value">L3</div><div class="kpi-note">Workflow·System 기반 운영</div></div>
+      <div class="kpi-card"><div class="kpi-label">장기 목표</div><div class="kpi-value">L4</div><div class="kpi-note">Data·Automation·AI 기반 HR</div></div>
+    </div>
+  </div>
+</section>
+
+
+<section id="prediagnosis">
+  <div class="card">
+    <h2>1-1. 사전 진단 — L0~L1 현 수준 및 Problem Statement 정의</h2>
+    <p class="lead">상세 Checklist에 들어가기 전에 10개 문항으로 현재의 인사관리 현실을 빠르게 파악합니다. 이 결과는 <strong>Phase 0의 출발점과 Roadmap 우선순위</strong>를 현실적으로 조정하는 데 사용합니다.</p>
+
+    <div class="pred-intro">
+      <div class="pred-note">
+        <h3 style="margin-top:0">사전 진단 절차</h3>
+        <div class="flow">
+          <div class="node">① 9개 핵심 질문</div><div class="arrow">→</div>
+          <div class="node">② 자유기입</div><div class="arrow">→</div>
+          <div class="node">③ L0~L1 판정</div><div class="arrow">→</div>
+          <div class="node">④ Problem Statement</div><div class="arrow">→</div>
+          <div class="node">⑤ Roadmap Focus</div>
+        </div>
+        <p class="small">선택형 9문항은 각 0~2점으로 계산되며, 결과는 L0 / L0+ / L1 수준으로 표시됩니다. 이는 정밀 진단을 대체하지 않고, 상세 진단의 시작점을 정하는 용도입니다.</p>
+      </div>
+      <div class="skip-box">
+        <strong>초기 진단을 바로 수행하기 어려운 경우</strong>
+        <p class="small">“초기 진단 스킵”을 선택하면 현재까지 확인된 상태를 기본값으로 적용합니다: <strong>표준 프로세스·규정·SOP·시스템 부족, 수작업/Excel 중심, ERP는 근태·휴가·출장 증빙 중심</strong>. 이후 상세 Checklist에서 실제 Evidence로 보정합니다.</p>
+      </div>
+    </div>
+
+    <div id="predQuestions"></div>
+
+    <div class="pred-question pred-free">
+      <div class="pred-qno">Q10 · 자유기입</div>
+      <div class="pred-qtext">현재 인사관리에서 가장 시급하게 해결해야 할 문제를 자유롭게 적어주세요.</div>
+      <div class="pred-example">예시: “평가 기준이 부서마다 다르고 결과가 보상과 어떻게 연결되는지 직원들이 이해하지 못한다.” / “입·퇴사와 발령 업무가 담당자 Excel에 의존하여 누락이 반복된다.”</div>
+      <textarea id="predFreeText" placeholder="현재 가장 큰 문제, 반복되는 오류, 현업 불만, 경영진 요구 등을 자유롭게 입력"></textarea>
+    </div>
+
+    <div class="pred-actions">
+      <button class="btn" onclick="runPreDiagnosis()">사전 진단 결과 생성</button>
+      <button class="btn secondary" onclick="skipPreDiagnosis()">초기 진단 스킵 · 기본상태 적용</button>
+      <button class="btn danger" onclick="resetPreDiagnosis()">사전 진단 초기화</button>
+    </div>
+
+    <div class="pred-result" id="predResult">
+      <h3 style="margin-top:0">사전 진단 결과</h3>
+      <div class="grid grid-4" id="predScoreCards"></div>
+      <h3>자동 생성 Problem Statement</h3>
+      <div class="table-wrap">
+        <table class="generated-ps" id="generatedPS"></table>
+      </div>
+      <div class="roadmap-focus" id="roadmapFocus"></div>
+      <p class="small">※ 본 결과는 초기 가설입니다. Phase 0의 상세 Checklist, 문서 Evidence, HR 담당자/팀장 인터뷰를 통해 확정합니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="problem">
+  <div class="card">
+    <h2>2. Problem Statement</h2>
+    <p class="small">아래 내용은 초기 진단을 스킵하거나 별도 Evidence가 없을 때 사용하는 기본 Problem Statement입니다. 사전 진단을 수행한 경우 위 자동 생성 결과를 우선 가설로 사용합니다.</p>
+    <div class="table-wrap"><table>
+      <tr><th>항목</th><th>내용</th></tr>
+      <tr><td>Problem</td><td>HRM·HRD 핵심 업무 대부분이 표준 프로세스·업무규칙·SOP·시스템 없이 수작업으로 수행됨</td></tr>
+      <tr><td>Current</td><td>ERP는 출퇴근 Clock Time, 휴가·출장 품의 등 일부 근태 증빙 기능 중심으로 활용</td></tr>
+      <tr><td>Target</td><td>HR 핵심 업무를 표준화하고, 데이터와 시스템을 연결한 뒤 자동화·AI 적용으로 확대</td></tr>
+      <tr><td>Business Impact</td><td>오류·누락·재작업 감소, 처리시간 단축, HR 데이터 신뢰성 향상, 성과·역량 중심 인사관리 기반 확보</td></tr>
+      <tr><td>Constraints</td><td>전면 재구축이 아닌 단계적 접근 필요. 기존 ERP 확장성·인사 인력·예산은 추가 확인 필요</td></tr>
+    </table></div>
+  </div>
+</section>
+
+
+<section id="asis">
+  <div class="card">
+    <h2>3. AS-IS 분석</h2>
+    <p class="lead">현재 확인된 사실과 아직 검증이 필요한 가설을 분리합니다. 사전 진단과 Phase 0 Evidence 검증을 통해 아래 내용을 확정합니다.</p>
+    <div class="grid grid-2">
+      <div class="dimension-card">
+        <div class="dimension-name">현재 확인된 상태</div>
+        <ul>
+          <li>출퇴근 Clock Time과 휴가·출장 품의는 ERP에 등록</li>
+          <li>ERP 활용 목적은 주로 근태관리 증빙</li>
+          <li>HRM/HRD 다수 업무가 수작업 중심</li>
+          <li>전면 개선보다 단계적 개선이 필요한 상황</li>
+        </ul>
+      </div>
+      <div class="dimension-card">
+        <div class="dimension-name">Phase 0에서 추가 확인 필요</div>
+        <ul>
+          <li>업무별 실제 Process와 담당자별 편차</li>
+          <li>규정의 존재·최신성·실제 운영 정합성</li>
+          <li>SOP/매뉴얼 및 인수인계 가능 수준</li>
+          <li>ERP 확장기능, Groupware, Excel 및 데이터 구조</li>
+          <li>HR 인력·예산·법적/노무 제약</li>
+        </ul>
+      </div>
+    </div>
+    <h3>핵심 Pain Point 분류</h3>
+    <div class="grid grid-4">
+      <div class="dimension-card"><div class="dimension-name">반복·수작업</div><p class="small">재입력, 집계, 문서작성, 확인 업무</p></div>
+      <div class="dimension-card"><div class="dimension-name">대기·승인</div><p class="small">책임·권한·SLA 불명확으로 인한 지연</p></div>
+      <div class="dimension-card"><div class="dimension-name">오류·누락</div><p class="small">개인 파일·암묵지·비표준 양식 의존</p></div>
+      <div class="dimension-card"><div class="dimension-name">데이터 신뢰성</div><p class="small">Source of Truth와 변경관리 기준 미흡 가능성</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="principles">
+  <div class="card">
+    <h2>3-1. 추진 원칙</h2>
+    <div class="grid grid-3">
+      <div class="dimension-card"><div class="dimension-name">① Standard First</div><p>시스템 전에 규정·프로세스·SOP를 정리합니다. 비표준 업무를 그대로 전산화하지 않습니다.</p></div>
+      <div class="dimension-card"><div class="dimension-name">② Business Priority</div><p>법적 리스크, 전 직원 영향도, 반복빈도, 오류·누락, 경영 영향도가 높은 업무부터 개선합니다.</p></div>
+      <div class="dimension-card"><div class="dimension-name">③ Tiny MVP</div><p>작은 범위로 빠르게 검증하고 Pilot 후 확산합니다. Big-bang 방식은 지양합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="card">
+    <h2>4. TO-BE 설계 및 단계별 Roadmap</h2>
+
+    <div class="phase">
+      <div class="phase-head"><div><div class="phase-no">PHASE 0</div><div class="phase-title">HR Diagnostic & Blueprint</div></div><div class="phase-period">2~3주</div></div>
+      <p><strong>목표:</strong> 현재 수준을 객관적으로 진단하고 Quick Win 및 중장기 과제 우선순위를 확정합니다.</p>
+      <ul>
+        <li>HRM/HRD 업무 Inventory 및 AS-IS Process Map 작성</li>
+        <li><strong>표준 프로세스·규정·매뉴얼·시스템 4개 관점 진단 Checklist 수행</strong></li>
+        <li>Written Rule vs Actual Practice vs System Rule Gap 분석</li>
+        <li>HR Master Data 및 ERP/Excel/문서 분산 현황 조사</li>
+        <li>HR Maturity L0~L4 평가, Evidence 확보, 개선과제 Backlog 작성</li>
+        <li>P1 Quick Win 5~10개 선정 및 12개월 실행 Roadmap 확정</li>
+      </ul>
+      <p class="small"><strong>핵심 산출물:</strong> HR 진단서, Maturity Score, Gap List, Quick Win List, Master Roadmap</p>
+    </div>
+
+    <div class="phase">
+      <div class="phase-head"><div><div class="phase-no">PHASE 1</div><div class="phase-title">HR Foundation 표준화</div></div><div class="phase-period">1~2개월</div></div>
+      <p><strong>핵심 범위:</strong> <span class="badge b-p1">1차 Wave</span> 근태·출장·휴가를 우선 표준화하고, Employee Master 및 조직·직급·직책·직무 기준정보를 병행 정비한 후 입사·발령·퇴직으로 확장합니다.</p>
+      <ul>
+        <li>필수 인사규정 및 업무Rule 정비</li><li>표준 Process와 R&R/Approval Matrix 정의</li>
+        <li>SOP·양식·체크리스트 작성</li><li>Master Data Dictionary와 변경관리 기준 수립</li>
+        <li>기존 ERP 활용·설정 변경을 우선 검토하고 최소 Gap만 보완</li>
+      </ul>
+    </div>
+
+    <div class="phase">
+      <div class="phase-head"><div><div class="phase-no">PHASE 2</div><div class="phase-title">Performance HR</div></div><div class="phase-period">2~3개월</div></div>
+      <p><strong>핵심 범위:</strong> 채용·평가·KPI·승진·보상 연계.</p>
+      <ul><li>표준 JD·채용 Workflow·면접평가 체계</li><li>목표설정→중간Review→평가→Calibration→Feedback Cycle</li><li>성과+역량 평가체계 및 평가-보상 연계 Rule</li></ul>
+    </div>
+
+    <div class="phase">
+      <div class="phase-head"><div><div class="phase-no">PHASE 3</div><div class="phase-title">HRD Foundation</div></div><div class="phase-period">2~3개월</div></div>
+      <p><strong>핵심 범위:</strong> 교육체계·OJT·직무역량·Skill Gap.</p>
+      <ul><li>Training Needs Analysis</li><li>신입·OJT·직무·리더십·필수·AI 교육체계</li><li>교육이력·자격·Skill Data 표준화</li></ul>
+    </div>
+
+    <div class="phase">
+      <div class="phase-head"><div><div class="phase-no">PHASE 4</div><div class="phase-title">Talent Management</div></div><div class="phase-period">3~6개월</div></div>
+      <p><strong>핵심 범위:</strong> Job Architecture, Skill Matrix, Career Path, 핵심인재, Succession.</p>
+    </div>
+
+    <div class="phase">
+      <div class="phase-head"><div><div class="phase-no">PHASE 5</div><div class="phase-title">Digital HR</div></div><div class="phase-period">단계적</div></div>
+      <p><strong>핵심 범위:</strong> Core HR·Workflow·ESS/MSS·HR Dashboard·시스템 간 데이터 연계.</p>
+    </div>
+
+    <div class="phase">
+      <div class="phase-head"><div><div class="phase-no">PHASE 6</div><div class="phase-title">HR AX</div></div><div class="phase-period">단계적</div></div>
+      <p><strong>핵심 범위:</strong> Automation → AI Assistant → Decision Support → HR AI Agent 순으로 확장.</p>
+      <ul><li>반복 집계·알림·보고 자동화</li><li>HR 규정 검색·FAQ·문서작성 AI Assistant</li><li>Skill Gap·교육 Needs·인력구성 분석 Decision Support</li><li>최종 인사 의사결정은 Human Approval 유지</li></ul>
+    </div>
+  </div>
+</section>
+
+<section id="assessment">
+  <div class="card">
+    <h2>5. HR 현 수준 진단 Checklist</h2>
+    <p class="lead">Phase 0에서 사용하는 핵심 진단도구입니다. 각 문항을 <strong>L0~L4</strong>로 평가하고, 반드시 Evidence와 Gap/개선과제를 함께 기록합니다.</p>
+
+    <div class="maturity">
+      <div class="level"><strong>L0 없음</strong><span class="small">구두·개인경험·수작업</span></div>
+      <div class="level"><strong>L1 부분 존재</strong><span class="small">일부 문서/양식/Excel</span></div>
+      <div class="level"><strong>L2 표준화</strong><span class="small">규정·Process·SOP 운영</span></div>
+      <div class="level"><strong>L3 시스템화</strong><span class="small">Workflow·System 기반</span></div>
+      <div class="level"><strong>L4 Data-driven</strong><span class="small">KPI·Analytics·Automation</span></div>
+    </div>
+
+    <div class="assess-toolbar">
+      <div class="legend"><span>점수 0~4</span><span>Evidence 필수</span><span>Gap/Action 기록</span><span>브라우저 자동 저장</span></div>
+      <div>
+        <button class="btn secondary" onclick="window.print()">인쇄 / PDF</button>
+        <button class="btn secondary" onclick="exportCSV()">CSV 내보내기</button>
+        <button class="btn danger" onclick="resetAssessment()">진단 초기화</button>
+      </div>
+    </div>
+
+    <div class="grid grid-4" id="scoreCards"></div>
+    <div id="assessmentTables"></div>
+  </div>
+</section>
+
+
+
+<section id="standardization-architecture">
+  <div class="card">
+    <h2>5-1. 표준화 실행 구조(Standardization Execution Architecture)</h2>
+    <p class="lead">현 수준 진단에서 도출된 Gap은 곧바로 시스템 요구사항으로 전환하지 않습니다. 먼저 <strong>정책/규정 → 표준 프로세스 → 세부 활동 → 업무기준 → 역할 및 책임 → 표준작업절차 → 시스템/데이터 → KPI → 교육 → 자동화/AI</strong>의 순서로 구조화합니다.</p>
+    <div class="arch-map">
+      <div class="arch-node"><b>L0. 거버넌스/정책(Governance / Policy)</b><span class="small">업무원칙, 규정, 승인권한</span></div>
+      <div class="arch-node"><b>L1. 업무영역(Domain)</b><span class="small">HRM / HRD 및 하위 기능</span></div>
+      <div class="arch-node"><b>L2. 프로세스 구조(Process Architecture)</b><span class="small">상위·하위 프로세스 체계</span></div>
+      <div class="arch-node"><b>L3. 표준 프로세스(Standard Process)</b><span class="small">End-to-End 업무 흐름</span></div>
+      <div class="arch-node"><b>L4. 활동/업무기준/R&R</b><span class="small">누가, 무엇을, 어떤 기준으로</span></div>
+      <div class="arch-node"><b>L5. 표준작업절차(SOP)/양식/시스템</b><span class="small">현업 실행방법과 시스템 반영</span></div>
+      <div class="arch-node"><b>L6. KPI/통제/Evidence</b><span class="small">업무 작동 여부 검증</span></div>
+      <div class="arch-node"><b>L7. 교육/자동화/AI</b><span class="small">정착, 확산, AX 적용</span></div>
+    </div>
+    <h3>Master Traceability</h3>
+    <div class="trace">
+      <span>정책/규정(Policy / Regulation)</span><i>→</i><span>프로세스(Process)</span><i>→</i>
+      <span>세부 활동(Activity)</span><i>→</i><span>업무기준(Business Rule)</span><i>→</i>
+      <span>역할 및 책임 매트릭스(RACI Matrix)</span><i>→</i><span>표준작업절차(SOP, Standard Operating Procedure)</span><i>→</i>
+      <span>시스템(System)/데이터(Data)</span><i>→</i><span>KPI</span><i>→</i>
+      <span>교육자료(Training Material)</span><i>→</i><span>자동화(Automation)/AI</span>
+    </div>
+    <h3>프로세스별 표준 Package</h3>
+    <div class="package-grid">
+      <div class="package-item"><strong>1. 프로세스 정의</strong><span class="small">목적·범위·Trigger·Input/Output</span></div>
+      <div class="package-item"><strong>2. 프로세스 흐름</strong><span class="small">요청→검토→승인→실행→기록</span></div>
+      <div class="package-item"><strong>3. 세부 활동(Activity)</strong><span class="small">수행 단위까지 분해</span></div>
+      <div class="package-item"><strong>4. 업무기준(Business Rule)</strong><span class="small">판단·승인·예외 기준</span></div>
+      <div class="package-item"><strong>5. 역할 및 책임 매트릭스(RACI Matrix)</strong><span class="small">R/A/C/I 정의</span></div>
+      <div class="package-item"><strong>6. 표준작업절차(SOP)</strong><span class="small">신규 담당자도 수행 가능한 수준</span></div>
+      <div class="package-item"><strong>7. 양식(Form / Template)</strong><span class="small">표준 입력·승인 서식</span></div>
+      <div class="package-item"><strong>8. 시스템/데이터</strong><span class="small">ERP·Workflow·Master Data</span></div>
+      <div class="package-item"><strong>9. KPI/통제점</strong><span class="small">Baseline→Target→Monitoring</span></div>
+      <div class="package-item"><strong>10. 예외처리(Exception)</strong><span class="small">정상 Flow 외 처리</span></div>
+      <div class="package-item"><strong>11. 교육자료/FAQ</strong><span class="small">직원·관리자·HR 분리</span></div>
+      <div class="package-item"><strong>12. 자동화/AI</strong><span class="small">표준화 완료 후 적용</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="wave1">
+  <div class="card">
+    <h2>5-2. 1차 표준화 Wave — 근태·출장·휴가</h2>
+    <p class="lead">현재 ERP가 출퇴근 Clock Time, 휴가, 출장 품의에 이미 사용되고 있으므로, <strong>근태(Attendance)·출장(Business Travel)·휴가(Leave)</strong>를 첫 표준화 Wave로 선정합니다. 현행 시스템 활용도를 높이면서 Rule·Process·SOP·Data를 동시에 정비할 수 있는 영역입니다.</p>
+    <div class="grid grid-3">
+      <div class="wave-card"><div class="wave-title">① 근태관리(Attendance Management)</div><div class="wave-sub">P1 · 상세 Reference Process</div><ul><li>근무일정·출퇴근·지각·조퇴·결근</li><li>연장·야간·휴일근로</li><li>Clock Time 수정·근태 마감·급여 연계</li><li>원본 기록·변경이력·승인통제</li></ul></div>
+      <div class="wave-card"><div class="wave-title">② 출장관리(Business Travel Management)</div><div class="wave-sub">P1 · 다음 상세 Package</div><ul><li>출장신청·승인·변경·취소</li><li>출장 중 근태 처리</li><li>출장비·증빙·정산</li><li>출장/근태/급여 연계</li></ul></div>
+      <div class="wave-card"><div class="wave-title">③ 휴가관리(Leave Management)</div><div class="wave-sub">P1 · 다음 상세 Package</div><ul><li>휴가 발생·신청·승인·변경·취소</li><li>사용·잔여일수·마감</li><li>근태·급여·Employee Master 연계</li><li>예외휴가 및 승인기준</li></ul></div>
+    </div>
+    <div class="reference"><strong>연결 설계 원칙</strong><p class="small">세 업무를 분리 관리하지 않고, 특정 직원·특정 날짜의 상태가 정상근무 / 휴가 / 출장 / 교육 / 휴직 / 결근 / 기타 승인상태 중 하나로 일관되게 식별되도록 데이터와 업무기준을 연결합니다.</p></div>
+  </div>
+</section>
+
+<section id="attendance-guide">
+  <div class="card">
+    <h2>5-3. 근태관리(Attendance Management) 상세 실행가이드</h2>
+    <p class="lead">근태관리를 첫 Reference Process로 사용하여 향후 출장·휴가 및 다른 HR 업무의 표준화 Package 작성방식을 동일하게 적용합니다.</p>
+
+    <div class="guide-block"><h3 style="margin-top:0">A. 표준 프로세스(Standard Process)</h3>
+      <div class="flow"><div class="node">근무기준 설정</div><div class="arrow">→</div><div class="node">근무일정</div><div class="arrow">→</div><div class="node">Clock Time</div><div class="arrow">→</div><div class="node">이상근태 식별</div><div class="arrow">→</div><div class="node">직원 수정신청</div><div class="arrow">→</div><div class="node">팀장 승인</div><div class="arrow">→</div><div class="node">HR 검증</div><div class="arrow">→</div><div class="node">마감</div><div class="arrow">→</div><div class="node">급여 연계</div><div class="arrow">→</div><div class="node">KPI</div></div>
+    </div>
+
+    <div class="guide-block"><h3 style="margin-top:0">B. 핵심 업무기준(Business Rule)</h3>
+      <div class="table-wrap"><table>
+        <tr><th>구분</th><th>기본 업무기준</th><th>상태</th></tr>
+        <tr><td>원본 Clock Time</td><td>수정 후에도 원본 출퇴근 기록을 보존한다.</td><td class="status-ok">기본 원칙</td></tr>
+        <tr><td>Clock Time 수정</td><td>사유, 수정 전/후 값, 승인자, 수정일시를 기록한다.</td><td class="status-ok">기본 원칙</td></tr>
+        <tr><td>근태 확정</td><td>Clock Time만으로 기계적으로 확정하지 않고 승인된 휴가·출장·교육 등 Evidence와 대사한다.</td><td class="status-ok">기본 원칙</td></tr>
+        <tr><td>연장근로</td><td>사전승인을 기본으로 하고 실제 근로시간과 승인시간을 비교한다.</td><td class="status-need">회사 Rule 협의</td></tr>
+        <tr><td>마감 이후 변경</td><td>일반 수정과 분리된 예외 승인절차를 적용한다.</td><td class="status-need">승인권한 협의</td></tr>
+        <tr><td>법적 적합성</td><td>근로시간·휴게·가산임금·보존기준은 회사 규정과 최신 법령을 별도 검토한다.</td><td class="status-need">법무/노무 검증</td></tr>
+      </table></div>
+    </div>
+
+    <div class="guide-block"><h3 style="margin-top:0">C. 역할 및 책임 매트릭스(RACI Matrix)</h3>
+      <p class="small"><strong>실행책임(R, Responsible)</strong> · <strong>최종책임(A, Accountable)</strong> · <strong>협의(C, Consulted)</strong> · <strong>통보(I, Informed)</strong>. 복잡한 경우만 지원 역할 포함 역할 및 책임 매트릭스(RASCI Matrix)를 참조합니다.</p>
+      <div class="table-wrap"><table>
+        <tr><th>활동(Activity)</th><th>직원</th><th>팀장</th><th>HR 담당자</th><th>HR 책임자</th><th>IT</th></tr>
+        <tr><td>정상 출퇴근 기록</td><td>R</td><td>I</td><td>I</td><td></td><td></td></tr>
+        <tr><td>근태이상 확인</td><td>R</td><td>C</td><td>R</td><td>I</td><td></td></tr>
+        <tr><td>Clock Time 수정신청</td><td>R</td><td>I</td><td>I</td><td></td><td></td></tr>
+        <tr><td>수정 검토/승인</td><td>C</td><td>R/A</td><td>C</td><td></td><td></td></tr>
+        <tr><td>시스템 수정</td><td>I</td><td>I</td><td>R</td><td>A</td><td>C</td></tr>
+        <tr><td>근태 마감</td><td>I</td><td>C</td><td>R</td><td>A</td><td></td></tr>
+        <tr><td>시스템 오류조치</td><td>I</td><td>I</td><td>C</td><td>I</td><td>R/A</td></tr>
+      </table></div>
+    </div>
+
+    <div class="guide-block"><h3 style="margin-top:0">D. 표준작업절차(SOP, Standard Operating Procedure)</h3>
+      <div class="grid grid-3">
+        <div class="dimension-card"><div class="dimension-name">SOP-01 일일 근태확인</div><ol class="small"><li>ERP 근태조회</li><li>출퇴근 누락 확인</li><li>지각·조퇴·결근 후보 확인</li><li>휴가·출장·교육 대사</li><li>미확인 건 조치요청</li></ol></div>
+        <div class="dimension-card"><div class="dimension-name">SOP-02 Clock Time 수정</div><ol class="small"><li>직원 수정신청</li><li>사유/Evidence</li><li>팀장 승인</li><li>HR 검증</li><li>ERP 수정</li><li>변경이력(Audit Trail) 보존</li></ol></div>
+        <div class="dimension-card"><div class="dimension-name">SOP-03 월 근태마감</div><ol class="small"><li>미처리 건 조회</li><li>휴가·출장 대사</li><li>연장/야간/휴일 검증</li><li>팀장 확인</li><li>HR 검증</li><li>마감/급여 연계</li></ol></div>
+      </div>
+    </div>
+
+    <div class="guide-block"><h3 style="margin-top:0">E. 시스템(System) / 데이터(Data) 요구사항</h3>
+      <div class="table-wrap"><table>
+        <tr><th>영역</th><th>MVP 요구사항</th></tr>
+        <tr><td>근무기준</td><td>근무형태, 표준근무시간, 휴게시간, 휴일 Calendar</td></tr>
+        <tr><td>Clock Time</td><td>출근/퇴근 원본값, 수정값, 원본 보존</td></tr>
+        <tr><td>Workflow</td><td>수정신청, 승인, 반려, 예외승인</td></tr>
+        <tr><td>변경이력(Audit Trail)</td><td>수정 전/후, 사유, 신청자, 승인자, 변경일시</td></tr>
+        <tr><td>연계</td><td>휴가, 출장, 교육, Employee Master, 급여 연계</td></tr>
+        <tr><td>권한</td><td>직원 본인 / 팀장 소속조직 / HR 업무권한 / IT 기술권한 분리</td></tr>
+      </table></div>
+    </div>
+
+    <div class="guide-block"><h3 style="margin-top:0">F. KPI / 통제점(Control Point)</h3>
+      <div class="grid grid-2"><div><h3>KPI</h3><ul><li>Clock Time 누락률</li><li>근태 수정률</li><li>근태 오류율</li><li>사후승인율</li><li>근태 처리 Lead Time</li><li>월 마감 지연일수</li><li>재작업률</li><li>SOP 준수율</li><li>시스템 처리율</li></ul><p class="small">Target은 Pilot Baseline 측정 후 설정합니다.</p></div>
+      <div><h3>핵심 통제점(Control Point)</h3><ul><li>Employee Master와 근무형태 정합성</li><li>원본 Clock Time 보존 여부</li><li>수정 승인 및 Audit Trail</li><li>연장근로 한도/승인 검증</li><li>휴가·출장·교육정보 대사</li><li>마감 이후 변경통제</li><li>급여 연계값 검증</li></ul></div></div>
+    </div>
+
+    <div class="guide-block"><h3 style="margin-top:0">G. 교육자료(Training Material)</h3>
+      <div class="grid grid-3"><div class="dimension-card"><div class="dimension-name">일반 직원</div><p class="small">출퇴근 기록, 수정신청, 연장근로 신청, 본인 근태 확인, FAQ</p></div><div class="dimension-card"><div class="dimension-name">팀장</div><p class="small">승인책임, 이상근태 확인, 연장근로 관리, 예외처리, 팀 KPI</p></div><div class="dimension-card"><div class="dimension-name">HR 담당자</div><p class="small">규정, 업무기준(Business Rule), 표준작업절차(SOP), ERP, 마감, 급여연계, Audit, KPI, 예외처리(Exception)</p></div></div>
+    </div>
+
+    <div class="guide-block"><h3 style="margin-top:0">H. 자동화(Automation) / AI 적용기회</h3>
+      <div class="table-wrap"><table>
+        <tr><th>유형</th><th>적용 후보</th><th>적용 조건</th></tr>
+        <tr><td>자동화(Automation)</td><td>출퇴근 누락, 지각/조퇴 후보, 미승인 연장근로, 미처리 알림, 월 마감 Checklist</td><td>Rule 및 Source Data 확정</td></tr>
+        <tr><td>업무지원(Assistant)</td><td>근태규정 안내, FAQ, 수정사유 분류, 월간 Report 초안</td><td>규정/SOP Grounding</td></tr>
+        <tr><td>의사결정 지원(Decision Support)</td><td>반복 장시간근로 조직, 반복 수정 Pattern, 이상 근태 Pattern 분석</td><td>충분한 이력 Data와 Human Review</td></tr>
+        <tr><td>AI 에이전트(AI Agent)</td><td>Self-Service 근태 문의·Workflow 지원</td><td>권한, 로그, 승인 Gate 확보 후 Future Scope</td></tr>
+      </table></div>
+    </div>
+
+    <div class="decision"><strong>협의 필요(Decision List)</strong><p class="small">기본 근무시간·휴게시간·교대/유연근무, 지각·조퇴 기준, Clock Time 수정기한/Evidence/승인권자, 연장근로 사전·사후승인 기준, 월 마감일, 급여 Interface 일정, ERP Workflow/변경이력/API 지원여부는 회사별 의사결정이 필요합니다. 확정 전 임의 Rule로 고정하지 않습니다.</p></div>
+  </div>
+</section>
+
+<section id="aiapply">
+  <div class="card">
+    <h2>5-1. AI 적용 방식 및 적용 Gate</h2>
+    <p class="lead">AI는 표준화 수준과 데이터 신뢰도가 확보된 업무부터 적용합니다. 초기 단계의 중심은 <strong>Automation + Assistant</strong>이며, 인사 의사결정 자체를 AI에 위임하지 않습니다.</p>
+    <div class="table-wrap"><table>
+      <tr><th>분류</th><th>적용 시점</th><th>대표 Use Case</th><th>Human Control</th></tr>
+      <tr><td>Automation</td><td>Phase 1~</td><td>근태 집계, 교육이수 현황, 알림, 정기보고</td><td>예외 검토</td></tr>
+      <tr><td>Assistant</td><td>Phase 1~2 이후</td><td>규정 검색, HR FAQ, JD/문서 초안, 데이터 검증 지원</td><td>담당자 검토·승인</td></tr>
+      <tr><td>Decision Support</td><td>Phase 3~5 이후</td><td>Skill Gap, 교육 Needs, 인력구성, 평가 Calibration 지원</td><td>관리자 최종판단</td></tr>
+      <tr><td>AI Agent</td><td>Future</td><td>Employee Self-Service, HR Workflow 실행 지원</td><td>권한·로그·승인 Gate</td></tr>
+    </table></div>
+    <h3>AI 적용 Gate</h3>
+    <div class="flow">
+      <div class="node">Rule 명확</div><div class="arrow">→</div>
+      <div class="node">Process 표준화</div><div class="arrow">→</div>
+      <div class="node">SOP 정착</div><div class="arrow">→</div>
+      <div class="node">Data 신뢰성</div><div class="arrow">→</div>
+      <div class="node">권한·로그</div><div class="arrow">→</div>
+      <div class="node">AI Pilot</div>
+    </div>
+  </div>
+</section>
+
+<section id="implementation">
+  <div class="card">
+    <h2>6. 구현 계획</h2>
+    <div class="grid grid-3">
+      <div class="dimension-card"><div class="dimension-name">Architecture</div><p class="small">기존 ERP 우선 활용 → Workflow/Low-code 보완 → 필요 시 HR System. 대규모 재구축은 ROI 검증 후 결정.</p></div>
+      <div class="dimension-card"><div class="dimension-name">Data</div><p class="small">Employee/Organization/Job Master, 변경이력, Owner, 권한, 데이터 품질 규칙을 먼저 정의.</p></div>
+      <div class="dimension-card"><div class="dimension-name">Prompt / AI</div><p class="small">규정·SOP 기반 Grounding, 출처 표시, 민감정보 최소화, Human Approval을 기본 원칙으로 설계.</p></div>
+      <div class="dimension-card"><div class="dimension-name">API / Interface</div><p class="small">ERP·Groupware·HR Data 연계 가능성은 Phase 0에서 확인. 미확인 Interface는 추가 확인 필요.</p></div>
+      <div class="dimension-card"><div class="dimension-name">Tool</div><p class="small">Excel/ERP/Groupware/Workflow를 우선 활용하고 신규 도구는 업무효과·보안·운영성 검증 후 선택.</p></div>
+      <div class="dimension-card"><div class="dimension-name">Development Gate</div><p class="small">데이터, API, AI 모델, Prompt, Tool, 권한, 로그, Monitoring, QA 준비 여부를 개발 전 점검.</p></div>
+    </div>
+    <h3>Tiny MVP → Pilot → Scale</h3>
+    <div class="flow">
+      <div class="node">P1 업무 5~10개</div><div class="arrow">→</div>
+      <div class="node">Tiny MVP</div><div class="arrow">→</div>
+      <div class="node">HR + 1개 부서 Pilot</div><div class="arrow">→</div>
+      <div class="node">KPI 검증</div><div class="arrow">→</div>
+      <div class="node">Scale</div>
+    </div>
+  </div>
+</section>
+
+<section id="mvp">
+  <div class="card">
+    <h2>6-1. MVP 범위</h2>
+    <div class="grid grid-3">
+      <div class="dimension-card"><div class="dimension-name">In Scope</div><ul><li>HR 업무 Inventory</li><li>핵심 규정</li><li>Employee Master</li><li>근태·휴가·출장</li><li>입사·퇴직</li><li>표준 Process/SOP</li><li>ERP Gap Analysis</li></ul></div>
+      <div class="dimension-card"><div class="dimension-name">Out Scope</div><ul><li>전면 HR 시스템 재구축</li><li>자동 평가·보상 결정</li><li>Predictive HR AI</li><li>완전 자율 HR Agent</li></ul></div>
+      <div class="dimension-card"><div class="dimension-name">Future Scope</div><ul><li>Talent Management</li><li>Workforce Planning</li><li>HR Analytics</li><li>AI Assistant</li><li>HR AI Agent</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="validation">
+  <div class="card">
+    <h2>7. 검증 계획</h2>
+    <div class="table-wrap"><table>
+      <tr><th>영역</th><th>검증 KPI</th><th>기준</th></tr>
+      <tr><td>Process</td><td>표준 Process 구축률, 처리 Lead Time, 재작업률, 오류율</td><td>Phase 0 Baseline 측정 후 Target 설정</td></tr>
+      <tr><td>Rule/SOP</td><td>규정 정합성, SOP 적용률, 예외처리 기준 충족률</td><td>표본 Audit + 현업 Interview</td></tr>
+      <tr><td>Data</td><td>누락·중복·오류·코드 불일치</td><td>Master Data Quality Check</td></tr>
+      <tr><td>System</td><td>수기입력 비율, 시스템 사용률, Workflow 처리율</td><td>Log 및 샘플 검증</td></tr>
+      <tr><td>HR Outcome</td><td>채용 Lead Time, 평가 완료율, 교육 이수율, Skill Gap 등</td><td>제도 도입 후 추적</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section id="operation">
+  <div class="card">
+    <h2>8. 운영 계획</h2>
+    <div class="flow">
+      <div class="node">Feedback</div><div class="arrow">→</div><div class="node">Issue</div><div class="arrow">→</div>
+      <div class="node">Root Cause</div><div class="arrow">→</div><div class="node">Rule / Process 개선</div><div class="arrow">→</div>
+      <div class="node">System 개선</div><div class="arrow">→</div><div class="node">Release</div><div class="arrow">→</div><div class="node">Monitoring</div>
+    </div>
+  </div>
+    <h3>Continuous Improvement Plan</h3>
+    <div class="table-wrap"><table>
+      <tr><th>주기</th><th>점검</th><th>조치</th></tr>
+      <tr><td>월간</td><td>운영 Issue, 예외, 오류·누락, 사용자 문의</td><td>Quick Fix / SOP 보정</td></tr>
+      <tr><td>분기</td><td>KPI, Process Lead Time, Data Quality, 시스템 사용률</td><td>Root Cause 개선 / Release</td></tr>
+      <tr><td>반기~연간</td><td>규정, 조직·직무, 평가·보상, HRD, AX Use Case</td><td>제도 Review / Roadmap 재우선순위화</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section id="actions">
+  <div class="card">
+    <h2>10. 다음 액션 — 우선순위 1~5</h2>
+    <div class="priority-matrix">
+      <div class="matrix-cell high"><span class="badge b-p1">P1</span><h3>현 수준 진단</h3><p>4개 관점 Checklist, 현업 인터뷰, Evidence 검증으로 Baseline을 확정합니다.</p></div>
+      <div class="matrix-cell quick"><span class="badge b-p1">P1</span><h3>Quick Win 선정</h3><p>법적 Risk·전 직원 영향·반복업무·기반효과가 높은 5~10개 과제를 선정합니다.</p></div>
+      <div class="matrix-cell"><span class="badge b-p2">P2</span><h3>HR Foundation 표준화</h3><p>Employee Master, 근태, 휴가, 출장, 입·퇴사부터 Rule/Process/SOP를 정비합니다.</p></div>
+      <div class="matrix-cell"><span class="badge b-p2">P2</span><h3>Pilot</h3><p>HR팀 + 1개 부서에서 적용하고 Process/SOP/System Gap을 보정합니다.</p></div>
+      <div class="matrix-cell"><span class="badge b-p3">P3</span><h3>Digital HR → HR AX</h3><p>표준화가 완료된 업무부터 Workflow·Automation·AI Assistant로 확장합니다.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>V2.2 · Core Skill + HR Domain Extension Integrated · Standalone HTML5 / CSS / JavaScript · No external library required</footer>
+
+<script>
+
+const preDiagnosisQuestions = [
+  {
+    q:"HRM/HRD 핵심 업무의 표준 프로세스가 정의되어 실제로 동일하게 운영되고 있습니까?",
+    ex:"예: 채용, 입사, 근태, 평가, 보상, 교육, 퇴직의 업무순서·담당·승인·산출물이 문서화되어 있는지",
+    options:["거의 없고 담당자 경험에 따라 처리한다","일부 핵심업무만 문서/양식으로 정리되어 있다","대부분 정의되어 있으나 운영 정착·연계가 부족하다"]
+  },
+  {
+    q:"인사 관련 규정과 업무규칙이 현재 실제 운영방식과 일치하며 최신 상태로 관리됩니까?",
+    ex:"예: 근태, 휴가, 출장, 평가, 승진, 보상, 교육, 퇴직 기준이 문서화되고 실제 업무와 일치하는지",
+    options:["규정이 부족하거나 실제 운영과 차이가 크다","주요 규정은 있으나 누락·불일치·개정 미흡이 있다","대부분 존재하고 실제 운영과 대체로 일치한다"]
+  },
+  {
+    q:"HR 담당자가 바뀌어도 동일한 품질로 업무를 수행할 수 있는 SOP/업무매뉴얼이 있습니까?",
+    ex:"예: 단계별 처리방법, ERP/Excel 입력법, 승인, 양식, 예외처리, FAQ가 포함된 매뉴얼",
+    options:["거의 없고 개인 암묵지에 의존한다","일부 문서/인수인계 자료는 있으나 표준 SOP는 부족하다","주요 업무 SOP는 있으나 최신화·정착이 추가로 필요하다"]
+  },
+  {
+    q:"인사 데이터의 공식 기준정보(Source of Truth)와 관리 책임이 명확합니까?",
+    ex:"예: 사번, 조직, 직급, 직책, 직무, 입사일, 고용형태 등이 어느 파일/시스템이 공식인지 명확한지",
+    options:["Excel/문서/ERP에 분산되고 공식 원천이 불명확하다","주요 데이터는 정리되어 있으나 중복·수기보정이 있다","기준 원천과 책임은 대체로 명확하나 품질관리 고도화가 필요하다"]
+  },
+  {
+    q:"현재 ERP/시스템이 HR 업무를 실제로 처리하는 도구로 사용됩니까, 아니면 증빙·기록 중심입니까?",
+    ex:"예: 출퇴근 Clock Time, 휴가·출장 등록 외에 입사·발령·평가·교육·승인 Workflow까지 연결되는지",
+    options:["대부분 증빙/기록이며 실제 업무는 수작업이다","일부 Workflow/기능은 시스템화되어 있다","주요 HR 업무가 시스템에서 처리되나 통합·자동화가 부족하다"]
+  },
+  {
+    q:"채용부터 퇴직까지 HRM 업무의 기준과 승인체계가 일관되게 관리됩니까?",
+    ex:"예: 인력요청→채용→입사→근태→평가→보상→승진/이동→퇴직",
+    options:["단계별 기준이 불명확하고 담당자 판단 비중이 높다","일부 영역은 체계화됐지만 업무 간 연결이 약하다","핵심 HRM 기준은 있으나 정교화·시스템 연계가 필요하다"]
+  },
+  {
+    q:"HRD가 단순 교육실적 관리가 아니라 직무·역량·Skill Gap과 연결되어 운영됩니까?",
+    ex:"예: 직무별 필요역량→현재역량→Gap→교육계획→이수→현업적용 평가",
+    options:["교육 요청/실적 위주이며 역량체계가 거의 없다","일부 직무교육/OJT는 있으나 Skill Gap 연결이 부족하다","기본 교육체계·역량관리는 있으나 Career/Talent 연계가 부족하다"]
+  },
+  {
+    q:"HR 업무별 Owner, 담당자, 승인자와 의사결정 권한이 명확합니까?",
+    ex:"예: 누가 규정을 결정하고, 누가 데이터를 변경하며, 예외 상황을 누가 승인하는지",
+    options:["역할이 암묵적이고 상황별로 달라진다","주요 담당자는 정해져 있으나 권한·예외책임이 불명확하다","R&R은 대체로 명확하나 Authority Matrix 정교화가 필요하다"]
+  },
+  {
+    q:"HR 업무의 품질·시간·오류·직원경험을 KPI로 측정하고 개선하고 있습니까?",
+    ex:"예: 처리 Lead Time, 오류/재작업, 채용기간, 평가완료율, 교육이수율, HR 문의 처리시간",
+    options:["거의 측정하지 않고 업무 완료 여부 중심이다","일부 실적은 집계하지만 개선관리와 연결되지 않는다","기본 KPI는 관리하나 데이터 기반 지속개선 수준은 아니다"]
+  }
+];
+
+function renderPreDiagnosis(){
+  const root=document.getElementById("predQuestions");
+  root.innerHTML="";
+  preDiagnosisQuestions.forEach((item,idx)=>{
+    const saved=localStorage.getItem(`hrpred_${idx}`);
+    const box=document.createElement("div");
+    box.className="pred-question";
+    box.innerHTML=`
+      <div class="pred-qno">Q${idx+1} · 핵심 질문</div>
+      <div class="pred-qtext">${item.q}</div>
+      <div class="pred-example">${item.ex}</div>
+      <div class="choice-row">
+        ${item.options.map((op,score)=>`
+          <label class="choice">
+            <input type="radio" name="pred_${idx}" value="${score}" ${String(saved)===String(score)?'checked':''}
+              onchange="localStorage.setItem('hrpred_${idx}',this.value)">
+            <span><strong>${score===0?'A':score===1?'B':'C'}.</strong> ${op}</span>
+          </label>`).join("")}
+      </div>`;
+    root.appendChild(box);
+  });
+  const free=localStorage.getItem("hrpred_free")||"";
+  const ta=document.getElementById("predFreeText");
+  if(ta){ta.value=free;ta.addEventListener("input",()=>localStorage.setItem("hrpred_free",ta.value));}
+  const savedResult=localStorage.getItem("hrpred_result_mode");
+  if(savedResult==="answered") runPreDiagnosis(true);
+  if(savedResult==="skipped") skipPreDiagnosis(true);
+}
+
+function collectPredAnswers(){
+  const vals=[];
+  for(let i=0;i<preDiagnosisQuestions.length;i++){
+    const el=document.querySelector(`input[name="pred_${i}"]:checked`);
+    vals.push(el?Number(el.value):null);
+  }
+  return vals;
+}
+
+function levelFromAvg(avg){
+  if(avg < 0.67) return {name:"L0", cls:"s-l0", desc:"개인 의존·수작업 중심"};
+  if(avg < 1.34) return {name:"L0+", cls:"s-l05", desc:"부분 문서화·부분 통제"};
+  return {name:"L1", cls:"s-l1", desc:"기초 체계 존재, 표준화 필요"};
+}
+
+function buildPredResult(vals, mode){
+  const valid=vals.filter(v=>v!==null);
+  const avg=valid.length ? valid.reduce((a,b)=>a+b,0)/valid.length : 0.45;
+  const level=levelFromAvg(avg);
+  const completion=mode==="skipped" ? "기본상태 적용" : `${valid.length}/9 응답`;
+  const free=(document.getElementById("predFreeText")?.value||"").trim();
+
+  document.getElementById("predScoreCards").innerHTML=`
+    <div class="dimension-card"><div class="dimension-name">초기 성숙도</div><div class="dimension-score"><span class="status-pill ${level.cls}">${level.name}</span></div><div class="small">${level.desc}</div></div>
+    <div class="dimension-card"><div class="dimension-name">평균 점수</div><div class="dimension-score">${avg.toFixed(2)} <span class="small">/ 2.00</span></div><div class="small">${completion}</div></div>
+    <div class="dimension-card"><div class="dimension-name">우선 접근</div><div class="dimension-score" style="font-size:18px">${avg<1.0?'Foundation First':'Standardization First'}</div><div class="small">시스템/AI 선행 금지</div></div>
+    <div class="dimension-card"><div class="dimension-name">상세 진단</div><div class="dimension-score" style="font-size:18px">Phase 0 필수</div><div class="small">Evidence 기반 보정 · 사전진단은 가설 판정</div></div>`;
+
+  let weakest=[];
+  if(mode==="skipped"){
+    weakest=["표준 프로세스","규정·업무규칙","SOP/매뉴얼","시스템·데이터"];
+  }else{
+    const names=["표준 프로세스","규정","SOP/매뉴얼","데이터","시스템","HRM","HRD","R&R","KPI"];
+    weakest=vals.map((v,i)=>({v:v===null?1:v,n:names[i]})).sort((a,b)=>a.v-b.v).slice(0,4).map(x=>x.n);
+  }
+  const current = mode==="skipped"
+    ? "대부분의 HRM/HRD 업무가 수작업·Excel·담당자 경험에 의존하며, ERP는 출퇴근 Clock Time과 휴가·출장 품의 등 증빙 중심으로 활용되고 있다."
+    : `초기 진단 결과 ${level.name} 수준으로, ${weakest.join(", ")} 영역의 표준화와 운영 통제가 상대적으로 취약한 것으로 판단된다.`;
+
+  const problem = free
+    ? free
+    : `표준 프로세스·규정·SOP·시스템 간 연결이 부족하여 업무 처리의 일관성, 데이터 신뢰성, 인수인계 가능성 및 향후 HR AX 적용 기반이 제한된다.`;
+
+  const target = avg<0.67
+    ? "Phase 1에서 핵심 HR Foundation을 L2 수준으로 우선 표준화하고, 이후 제한적 시스템화와 Automation을 적용한다."
+    : "핵심 HR 프로세스를 L2 수준으로 정착시키고, 준비된 영역부터 L3 Digital HR로 전환한다.";
+
+  const impact = "HR 업무 오류·누락·재작업 및 담당자 의존도를 낮추고, 평가·보상·육성의 객관성과 HR 데이터 기반 의사결정 기반을 확보한다.";
+
+  document.getElementById("generatedPS").innerHTML=`
+    <tr><td>Problem</td><td>${escapeHtml(problem)}</td></tr>
+    <tr><td>Current</td><td>${escapeHtml(current)}</td></tr>
+    <tr><td>Target</td><td>${escapeHtml(target)}</td></tr>
+    <tr><td>Business Impact</td><td>${impact}</td></tr>
+    <tr><td>Priority Gap</td><td>${weakest.join(" → ")}</td></tr>
+    <tr><td>Constraints</td><td>Big-bang 전환이 아닌 Phased Approach 적용. 기존 ERP 확장성·HR 인력·예산·법적 적합성은 상세 진단에서 추가 확인 필요.</td></tr>`;
+
+  let focus;
+  if(avg < 0.67){
+    focus="<strong>Roadmap Focus:</strong> Phase 0 정밀진단 → Phase 1 HR Foundation을 최우선으로 실행합니다. 신규 시스템 도입보다 규정·Process·SOP·Master Data 정비에 자원을 집중합니다.";
+  }else if(avg < 1.34){
+    focus="<strong>Roadmap Focus:</strong> 존재하는 문서와 실제 업무의 Gap을 먼저 제거하고, P1 업무를 표준화한 뒤 ERP/Workflow 기능을 선택적으로 보강합니다.";
+  }else{
+    focus="<strong>Roadmap Focus:</strong> 표준화 미완료 영역을 보정하면서 준비도가 높은 업무는 Phase 2~3 및 Digital HR Pilot을 병행할 수 있습니다.";
+  }
+  document.getElementById("roadmapFocus").innerHTML=focus;
+  document.getElementById("predResult").classList.add("show");
+}
+
+function runPreDiagnosis(silent=false){
+  const vals=collectPredAnswers();
+  if(!silent && vals.some(v=>v===null)){
+    alert("9개 핵심 질문에 모두 응답하거나, ‘초기 진단 스킵’을 선택해주세요.");
+    return;
+  }
+  localStorage.setItem("hrpred_result_mode","answered");
+  buildPredResult(vals,"answered");
+}
+
+function skipPreDiagnosis(silent=false){
+  const defaultVals=[0,0,0,0,0,0,0,0,0];
+  localStorage.setItem("hrpred_result_mode","skipped");
+  buildPredResult(defaultVals,"skipped");
+  if(!silent) document.getElementById("predResult").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function resetPreDiagnosis(){
+  if(!confirm("사전 진단 응답과 자유기입 내용을 초기화하시겠습니까?")) return;
+  Object.keys(localStorage).filter(k=>k.startsWith("hrpred_")).forEach(k=>localStorage.removeItem(k));
+  document.getElementById("predResult").classList.remove("show");
+  renderPreDiagnosis();
+}
+
+const assessmentData = {
+  "표준 프로세스":[
+    "HRM·HRD 전체 업무 목록과 Process Owner가 정의되어 있다.",
+    "각 업무의 Trigger·Input·Activity·Approval·Output이 정의되어 있다.",
+    "업무별 담당자와 승인자의 R&R이 명확하다.",
+    "업무 처리기한 또는 SLA가 정의되어 있다.",
+    "업무 간 Hand-off 기준과 책임이 명확하다.",
+    "예외 상황과 예외 처리 책임자가 정의되어 있다.",
+    "표준 양식과 업무 프로세스가 연결되어 있다.",
+    "실제 업무 수행 방식이 정의된 표준 프로세스와 일치한다.",
+    "프로세스 변경 시 검토·승인·공지 절차가 있다.",
+    "채용→입사→근태→평가→보상→육성→이동→퇴직이 Employee Lifecycle 관점에서 연결되어 있다.",
+    "중복 입력·재작업·수기 전환 지점이 식별되어 있다.",
+    "핵심 HR 프로세스의 성과지표가 정의되어 있다."
+  ],
+  "규정 / 업무규칙":[
+    "취업규칙과 실제 운영 방식이 일치한다.",
+    "인사관리 규정이 최신 상태로 관리되고 있다.",
+    "채용·입사·근로계약 기준이 문서화되어 있다.",
+    "근태·지각·조퇴·연장·휴일근무 기준이 명확하다.",
+    "휴가 유형·발생·사용·승인·잔여일수 관리기준이 명확하다.",
+    "출장 신청·승인·비용정산 기준이 문서화되어 있다.",
+    "평가 목적·대상·주기·등급·이의신청 기준이 정의되어 있다.",
+    "승진·승격·인사이동 기준이 문서화되어 있다.",
+    "급여·수당·성과급·연봉조정 기준이 정의되어 있다.",
+    "교육훈련·OJT·필수교육 기준이 정의되어 있다.",
+    "퇴직·권한회수·자산반납 기준이 정의되어 있다.",
+    "개인정보·평가·급여정보 접근권한 및 보유·파기 기준이 정의되어 있다.",
+    "규정 간 상충 여부와 법규 변경 반영 여부를 정기적으로 점검한다.",
+    "Written Rule, Actual Practice, System Rule의 차이를 정기적으로 점검한다."
+  ],
+  "SOP / 매뉴얼":[
+    "주요 HR 업무별 SOP가 존재한다.",
+    "SOP에 목적·적용범위·Trigger·Input·Output이 명시되어 있다.",
+    "SOP에 담당자·승인자·협업부서가 명확히 표시되어 있다.",
+    "업무 Step이 신규 담당자도 이해할 수 있는 수준으로 작성되어 있다.",
+    "ERP·Excel·Groupware 등 시스템 입력 방법이 매뉴얼에 포함되어 있다.",
+    "관련 서식·양식·체크리스트가 SOP와 연결되어 있다.",
+    "예외 상황과 오류 발생 시 처리방법이 기록되어 있다.",
+    "SOP에 처리기한/SLA가 포함되어 있다.",
+    "FAQ 또는 반복 문의에 대한 표준 답변이 관리되고 있다.",
+    "담당자 부재 시 대체자가 SOP만으로 업무를 수행할 수 있다.",
+    "SOP의 Version·개정일·승인자를 관리한다.",
+    "SOP를 정기적으로 Review하고 실제 업무와 차이를 보정한다."
+  ],
+  "시스템 / 데이터":[
+    "Employee Master의 공식 Source of Truth가 정의되어 있다.",
+    "사번·조직·직급·직책·직무·고용형태 코드가 표준화되어 있다.",
+    "HR 기준정보의 생성·변경·승인 책임자가 정의되어 있다.",
+    "HR Data 변경 이력을 확인할 수 있다.",
+    "출퇴근·휴가·출장 데이터가 시스템에서 일관되게 관리된다.",
+    "입사·발령·퇴직 History가 시스템 또는 통제된 데이터로 관리된다.",
+    "채용·평가·보상·교육 데이터를 체계적으로 저장한다.",
+    "ERP와 Excel 간 동일 데이터를 반복 입력하는 구간이 최소화되어 있다.",
+    "전자 승인 Workflow와 인사 기록이 연계되어 있다.",
+    "시스템 사용자 권한이 Role 기준으로 설정되어 있다.",
+    "급여·평가·개인정보의 민감정보 접근권한이 별도로 통제된다.",
+    "HR Data 품질을 정기적으로 점검한다.",
+    "HR KPI를 Dashboard 또는 정기 보고체계로 관리한다.",
+    "시스템 간 Interface 또는 데이터 연계 기준이 존재한다.",
+    "표준화가 완료된 반복업무에 자동화 적용이 가능하다.",
+    "AI 적용에 필요한 신뢰 가능한 데이터·권한·로그 기반이 마련되어 있다."
+  ]
+};
+
+const levelNames = ["L0","L1","L2","L3","L4"];
+
+function renderAssessment(){
+  const root = document.getElementById("assessmentTables");
+  root.innerHTML = "";
+  Object.entries(assessmentData).forEach(([group, items], gi)=>{
+    const wrap = document.createElement("div");
+    wrap.className = "check-group";
+    wrap.innerHTML = `
+      <div class="check-group-title"><span>${group}</span><span class="score-chip" id="groupScore-${gi}">0.00 / 4.00</span></div>
+      <div class="table-wrap"><table class="assess-table">
+        <thead><tr><th>진단 항목</th><th>현재 수준</th><th>Evidence / 근거</th><th>Gap / 개선과제</th></tr></thead>
+        <tbody></tbody>
+      </table></div>`;
+    const tbody = wrap.querySelector("tbody");
+    items.forEach((item, ii)=>{
+      const key = `hrdiag_${gi}_${ii}`;
+      const saved = JSON.parse(localStorage.getItem(key) || '{"score":"","evidence":"","gap":""}');
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${item}</td>
+        <td><select data-key="${key}" data-field="score">
+          <option value="">미평가</option>
+          ${levelNames.map((n,idx)=>`<option value="${idx}" ${String(saved.score)===String(idx)?'selected':''}>${n} · ${idx}점</option>`).join("")}
+        </select></td>
+        <td><input data-key="${key}" data-field="evidence" value="${escapeHtml(saved.evidence||"")}" placeholder="문서, 화면, 인터뷰 등 근거"/></td>
+        <td><input data-key="${key}" data-field="gap" value="${escapeHtml(saved.gap||"")}" placeholder="문제점 / 개선 액션"/></td>`;
+      tbody.appendChild(tr);
+    });
+    root.appendChild(wrap);
+  });
+
+  root.querySelectorAll("select,input").forEach(el=>{
+    el.addEventListener("change", saveField);
+    el.addEventListener("input", saveField);
+  });
+  updateScores();
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+}
+function saveField(e){
+  const el=e.target, key=el.dataset.key, field=el.dataset.field;
+  const obj=JSON.parse(localStorage.getItem(key)||'{"score":"","evidence":"","gap":""}');
+  obj[field]=el.value;
+  localStorage.setItem(key,JSON.stringify(obj));
+  updateScores();
+}
+function updateScores(){
+  const cards = document.getElementById("scoreCards");
+  cards.innerHTML = "";
+  Object.entries(assessmentData).forEach(([group,items],gi)=>{
+    let total=0,count=0;
+    items.forEach((_,ii)=>{
+      const obj=JSON.parse(localStorage.getItem(`hrdiag_${gi}_${ii}`)||'{"score":""}');
+      if(obj.score!=="" && !isNaN(Number(obj.score))){total+=Number(obj.score);count++;}
+    });
+    const avg=count?total/count:0;
+    const pct=avg/4*100;
+    const label = avg<1 ? "L0" : avg<2 ? "L1" : avg<3 ? "L2" : avg<4 ? "L3" : "L4";
+    const id=document.getElementById(`groupScore-${gi}`);
+    if(id) id.textContent=`${avg.toFixed(2)} / 4.00`;
+    cards.innerHTML += `<div class="dimension-card">
+      <div class="dimension-name">${group}</div>
+      <div class="dimension-score">${avg.toFixed(2)} <span class="small">/ 4.00 · ${label}</span></div>
+      <div class="progress"><i style="width:${pct}%"></i></div>
+      <div class="small">${count}/${items.length}개 항목 평가 완료</div>
+    </div>`;
+  });
+}
+function resetAssessment(){
+  if(!confirm("입력한 진단 점수와 근거, 개선과제를 모두 초기화하시겠습니까?")) return;
+  Object.keys(localStorage).filter(k=>k.startsWith("hrdiag_")).forEach(k=>localStorage.removeItem(k));
+  renderAssessment();
+}
+function exportCSV(){
+  const rows=[["영역","진단 항목","점수","Level","Evidence","Gap/개선과제"]];
+  Object.entries(assessmentData).forEach(([group,items],gi)=>{
+    items.forEach((item,ii)=>{
+      const obj=JSON.parse(localStorage.getItem(`hrdiag_${gi}_${ii}`)||'{"score":"","evidence":"","gap":""}');
+      rows.push([group,item,obj.score,obj.score===""?"":levelNames[Number(obj.score)],obj.evidence||"",obj.gap||""]);
+    });
+  });
+  const csv="\ufeff"+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="HR_Maturity_Diagnostic.csv";a.click();
+  URL.revokeObjectURL(url);
+}
+renderPreDiagnosis();
+renderAssessment();
+</script>
+</body>
+</html>
