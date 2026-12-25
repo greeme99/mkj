@@ -1,7 +1,8 @@
 # sample-assembly-30s.mp4 첫 사이클(0~6초) 계측 구간. 영상과 함께 불러와 Preview로 확인하세요.
-start,end,type,level,code,reps,worker,desc
-0.00,2.00,manual,reach,M5,3,1,부품통에서 지그로 부품 이동
-2.00,3.00,manual,place,P5,1,1,지그 정밀 안착
-3.00,4.50,manual,reach,M4,3,2,검사대로 이동
-4.50,5.00,manual,inspect,E2,2,2,육안 검사
-5.00,6.00,walk,reach,M5,1,2,부품통 복귀
+# seq(동작 열): 구간 1사이클의 MODAPTS 코드 순서, 비우면 code 1개로 계산. NT = 동작 열 MOD 합 × 0.129초 × reps
+start,end,type,level,code,seq,reps,worker,desc
+0.00,2.00,manual,reach,M5,M5 G1 M5,1,1,부품통에서 지그로 부품 이동
+2.00,3.00,manual,place,P5,P5 R2,1,1,지그 정밀 안착
+3.00,4.50,manual,reach,M4,,3,2,검사대로 이동
+4.50,5.00,manual,inspect,E2,,2,2,육안 검사
+5.00,6.00,walk,reach,M5,M5 P0,1,2,부품통 복귀

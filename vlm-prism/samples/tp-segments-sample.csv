@@ -1,16 +1,16 @@
 # Time Prism 계측 구간 샘플: 타이어 조립 라인 13구간·작업자 4명 (앱의 "샘플 구간 불러오기"와 같은 값)
-# type: manual/machine/walk/wait · level: reach/grasp/place/adjust/inspect/press/wait · reps: 구간 안 동작 반복 횟수
-start,end,type,level,code,reps,worker,desc
-0.00,5.40,manual,reach,M5,7,1,원거리 부품통 접근
-5.40,9.50,manual,grasp,G3,9,1,타이어 부품 복잡 파지
-9.50,17.10,walk,reach,M6,9,1,설비 사이 보행 이동
-17.10,25.30,manual,place,P5,11,1,휠 위치 정밀 안착
-25.30,43.80,machine,press,A14,9,2,압입 장비 가동
-43.80,49.60,manual,adjust,R2,20,2,방향 조정
-49.60,56.60,wait,wait,E2,24,2,설비 완료 대기
-56.60,63.30,manual,reach,M4,11,3,공구 집기
-63.30,73.70,manual,press,A14,5,3,클립 체결
-73.70,79.00,manual,inspect,E2,18,3,육안 검사
-79.00,88.80,manual,place,P2,33,4,완성품 배출 위치 이동
-88.80,97.20,walk,reach,M5,11,4,팔레트 이동
-97.20,102.00,wait,wait,E2,16,4,후속 공정 대기
+# seq(동작 열)는 비워 두면 code 1개로 계산 · type: manual/machine/walk/wait · level: reach/grasp/place/adjust/inspect/press/wait · reps: 구간 안 동작 반복 횟수
+start,end,type,level,code,seq,reps,worker,desc
+0.00,5.40,manual,reach,M5,,7,1,원거리 부품통 접근
+5.40,9.50,manual,grasp,G3,,9,1,타이어 부품 복잡 파지
+9.50,17.10,walk,reach,M6,,9,1,설비 사이 보행 이동
+17.10,25.30,manual,place,P5,,11,1,휠 위치 정밀 안착
+25.30,43.80,machine,press,A14,,9,2,압입 장비 가동
+43.80,49.60,manual,adjust,R2,,20,2,방향 조정
+49.60,56.60,wait,wait,E2,,24,2,설비 완료 대기
+56.60,63.30,manual,reach,M4,,11,3,공구 집기
+63.30,73.70,manual,press,A14,,5,3,클립 체결
+73.70,79.00,manual,inspect,E2,,18,3,육안 검사
+79.00,88.80,manual,place,P2,,33,4,완성품 배출 위치 이동
+88.80,97.20,walk,reach,M5,,11,4,팔레트 이동
+97.20,102.00,wait,wait,E2,,16,4,후속 공정 대기

@@ -36,7 +36,7 @@ e2e-playbook 범용 절차를 `vlm-prism`(영상 기반 MODAPTS 동작분석 + T
 | 표준시간(MODAPTS) | 표준 MOD × 0.129 | `buildData` |
 | 효율(MODAPTS) | 표준시간 ÷ 실제 작업 시간 × 100 (결과·편집 미리보기·저장 모두 같은 식) | `buildData`, `calcEditSum`, `saveEdits` |
 | 낭비 판정 | MOD ≥ 5, G3, A14 | `buildData` |
-| NT(Time Prism) | MODAPTS 기준: 코드 MOD × 0.129 × 구간 반복 횟수 / 실측 기준: 관측 시간 | `tpBuildData` |
+| NT(Time Prism) | MODAPTS 기준: 동작 열(비우면 대표 코드) MOD 합 × 0.129 × 반복 횟수 / 실측 기준: 관측 시간 | `tpBuildData`, `tpSeqOf` |
 | ST | NT × (1 + PDF 여유율) | `tpBuildData` |
 | 편성효율 | Σ관측 시간 ÷ (작업자 수 × 최대 부하) × 100, 목표 85% | `tpComputeBalance` |
 | 이동 코드(ROI) | ≤2.5 M1, ≤5 M2, ≤15 M3, ≤30 M4, ≤45 M5, 그 위 M6 (cm) | `tpModCodeByDistance` |
@@ -48,7 +48,7 @@ e2e-playbook 범용 절차를 `vlm-prism`(영상 기반 MODAPTS 동작분석 + T
 | Time Prism 샘플 구간 | `TP_SAMPLE_SEGMENTS` 13건(타이어 조립 라인, 4명, 관측 합 102.0s, 반복 횟수 포함 NT 88.75s) | 화면 열면 자동 적재, 영상 없이 바로 분석 가능. `samples/tp-segments-sample.csv`와 같은 값 |
 | MODAPTS 동작 패턴 | `PATTERNS` 5종을 영상 길이만큼 반복 | 영상이 없으면 18초 데모로 분석(PR #2부터) |
 | 샘플 영상 | `samples/sample-assembly-30s.mp4`: 6초 조립 사이클 5회 도형 영상(30초, 640×360) | 업로드 화면 링크로 내려받음. 첫 사이클 구간은 `samples/sample-assembly-30s-segments.csv` |
-| 구간 CSV 형식 | `start,end,type,level,code,reps,worker,desc`, `#` 줄은 설명 | "구간 CSV 불러오기·저장"(`tpImportSegmentsText`, `tpExportSegmentsCSV`) |
+| 구간 CSV 형식 | `start,end,type,level,code,seq,reps,worker,desc`(`seq`·`reps`·`desc`는 생략 가능), `#` 줄은 설명 | "구간 CSV 불러오기·저장"(`tpImportSegmentsText`, `tpExportSegmentsCSV`) |
 
 ## 2. 동작분석·라인 밸런싱 시나리오 축
 시나리오는 "계측 → 분석 → 보정 → 편성 → 출력" 한 바퀴를 단위로 만든다.
