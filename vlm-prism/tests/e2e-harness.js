@@ -291,6 +291,10 @@ function rec(id, kind, title, expected, actual, pass, note = '') { results.push(
   rec('N-34', '정상', '샘플 영상 CSV(동작 열 포함) 분석', '첫 구간 동작 열 M5 G1 M5 → NT 1.419s, 5구간 NT 합 5.031s, Gantt 블록 "M5+2"',
     `첫 구간 ${t.tasks[0].seq.join(' ')} → NT ${t.tasks[0].nt}s, 5구간 합 ${ntVideo.toFixed(3)}s, Gantt "${g0}", 결과표 배지 ${w.document.querySelectorAll('#tpResultTbody tr:first-child .code-badge').length}개`,
     t.tasks[0].nt === 1.419 && Math.abs(ntVideo - 5.031) < 0.001 && g0 === 'M5+2' && w.document.querySelectorAll('#tpResultTbody tr:first-child .code-badge').length === 3);
+  w.tpImportSegmentsText(sample('sample-assembly-30s-segments.csv'), 'sample-assembly-30s-segments.csv');
+  w.tpUpdateSegment(2, 'seq', 'M4 G1'); const r2 = w.eval('tpState.segments[2].reps');
+  w.tpUpdateSegment(3, 'reps', '5'); w.tpUpdateSegment(3, 'seq', 'E2 F1'); const r3 = w.eval('tpState.segments[3].reps');
+  rec('B-14', '경계', '동작 열을 넣으면 손대지 않은 횟수만 다시 추정', '구간 3(1.5s, 횟수 3 추정값) → M4 G1 1회 0.645s로 2회, 직접 고친 구간 4 횟수 5는 유지', `구간 3 횟수 ${r2}, 구간 4 횟수 ${r3}`, r2 === 2 && r3 === 5);
   w.tpSeedSegments();
   w.tpUpdateSegment(0, 'seq', 'M5 G1 M4 P5'); w.tpUpdateSegment(0, 'reps', '2'); w.tpStartAnalysis(); t = w.eval('tpState.data');
   rec('N-33', '정상', '구간 1에 동작 열 "M5 G1 M4 P5" × 2회 입력', 'NT = (5+1+4+5) MOD × 0.129 × 2 = 3.870s, ST = NT × 1.18', `NT ${t.tasks[0].nt}s, ST ${t.tasks[0].st}s, 동작 열 ${t.tasks[0].seq.join(' ')}`,

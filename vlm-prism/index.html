@@ -2219,7 +2219,10 @@ function tpUpdateSegment(i,key,value){
   else if(key==='seq'){
     const r=tpParseSeq(value);
     if(r.error){ setHint('tpAnalyzeHint',`구간 #${s.id}: ${r.error} 이전 값으로 되돌렸습니다.`,true); tpRenderSegments(); return; }
+    // 횟수를 직접 고치지 않았다면(이전 추정값 그대로) 새 동작 열 기준으로 다시 추정한다.
+    const autoReps=(s.reps||1)===tpEstimateReps(s.observed,tpSeqOf(s));
     s.seq=r.codes; setHint('tpAnalyzeHint','',false);
+    if(autoReps){ s.reps=tpEstimateReps(s.observed,tpSeqOf(s)); tpRenderSegments(); return; }
   }
   else if(key==='reps'){
     const v=Number(value);
