@@ -3,12 +3,12 @@
 e2e-playbook 범용 절차를 `vlm-prism`(영상 기반 MODAPTS 동작분석 + Time Prism 라인 밸런싱) 앱에 쓸 때의 기준이다.
 범용 절차(`phases.md`, `checklist.md`)는 그대로 두고, 이 파일이 화면·데이터·현장 기준을 덧붙인다.
 
-## 1. 앱 구조 (2026-12-25 기준, main 3b190f1)
-- 단일 HTML 앱: `vlm-prism/index.html` (루트 `vlm-prism.html`은 같은 파일의 사본. 고칠 때 두 파일을 함께 맞춘다).
+## 1. 앱 구조 (2026-12-25 기준, 종합 점검 PR 반영)
+- 단일 HTML 앱: `vlm-prism/index.html` (루트 `vlm-prism.html`은 사본. 고칠 때 함께 맞추되, 샘플 링크만 `href="samples/` → `href="vlm-prism/samples/`로 바꾼다: `sed 's#href="samples/#href="vlm-prism/samples/#g' vlm-prism/index.html > vlm-prism.html`).
 - 운영 주소: https://greeme99.github.io/mkj/vlm-prism (GitHub Pages, main 브랜치 루트를 그대로 배포).
 - 빌드·패키지·CI 없음. 외부 스크립트는 CDN(Chart.js 4.4, html2canvas 1.4, jsPDF 2.5).
-- 분석은 시뮬레이션이다. 실제 VLM·OpenCV·Mediapipe 호출은 없고, `buildData()`가 정해진 동작 패턴(PATTERNS)으로 영상 길이를 채운다.
-- 저장 없음: 새로고침하면 분석·편집·구간이 모두 사라진다.
+- 분석은 시뮬레이션이다. 실제 VLM·OpenCV·Mediapipe 호출은 없고, `buildData()`가 정해진 동작 패턴(PATTERNS)으로 영상 길이를 채운다. 시드 난수라 같은 영상 길이·설정이면 결과가 같고, 마지막 동작은 영상 길이에서 자른다.
+- 저장: 설정·분석·편집·TP 구간·TP 결과·테마·역할·모드를 localStorage `vlmPrism.v1`에 저장하고 시작할 때 복원한다(영상 파일 제외). 시작 코드 `initApp()`은 스크립트 맨 끝에서 부른다(복원이 뒤쪽 상수를 쓰므로).
 - 재실행: `vlm-prism/tests/e2e-harness.js` (jsdom). 사용법은 파일 머리말.
 
 ### 화면 (라우트 없음, `showPanel(id)` 패널 전환)
@@ -32,11 +32,11 @@ e2e-playbook 범용 절차를 `vlm-prism`(영상 기반 MODAPTS 동작분석 + T
 ### 계산 규칙 (산출 기준)
 | 값 | 식 | 위치 |
 |---|---|---|
-| 동작 시간 | MOD × 0.129초 | `MOD_S` |
+| 동작 시간 | 분석: 패턴 MOD × 0.129 × (1 ± 9% 시드 변동), 영상 길이에서 자름 / 편집: 코드를 안 바꾼 동작은 관측 시간 유지, 바꾸거나 새로 넣은 동작은 MOD × 0.129 | `buildData`, `editRowDuration` |
 | 표준시간(MODAPTS) | 표준 MOD × 0.129 | `buildData` |
-| 효율(MODAPTS) | 표준시간 ÷ 실제 작업 시간 × 100 | `buildData`, `saveEdits` |
+| 효율(MODAPTS) | 표준시간 ÷ 실제 작업 시간 × 100 (결과·편집 미리보기·저장 모두 같은 식) | `buildData`, `calcEditSum`, `saveEdits` |
 | 낭비 판정 | MOD ≥ 5, G3, A14 | `buildData` |
-| NT(Time Prism) | MODAPTS 기준: 코드 MOD × 0.129 / 실측 기준: 관측 시간 | `tpBuildData` |
+| NT(Time Prism) | MODAPTS 기준: 코드 MOD × 0.129 × 구간 반복 횟수 / 실측 기준: 관측 시간 | `tpBuildData` |
 | ST | NT × (1 + PDF 여유율) | `tpBuildData` |
 | 편성효율 | Σ관측 시간 ÷ (작업자 수 × 최대 부하) × 100, 목표 85% | `tpComputeBalance` |
 | 이동 코드(ROI) | ≤2.5 M1, ≤5 M2, ≤15 M3, ≤30 M4, ≤45 M5, 그 위 M6 (cm) | `tpModCodeByDistance` |
@@ -45,9 +45,10 @@ e2e-playbook 범용 절차를 `vlm-prism`(영상 기반 MODAPTS 동작분석 + T
 ### 데모 데이터
 | 이름 | 내용 | 비고 |
 |---|---|---|
-| Time Prism 샘플 구간 | `TP_SAMPLE_SEGMENTS` 13건(타이어 조립 라인, 4명, 관측 합 102.0s) | 화면 열면 자동 적재, 영상 없이 바로 분석 가능(PR #2부터) |
+| Time Prism 샘플 구간 | `TP_SAMPLE_SEGMENTS` 13건(타이어 조립 라인, 4명, 관측 합 102.0s, 반복 횟수 포함 NT 88.75s) | 화면 열면 자동 적재, 영상 없이 바로 분석 가능. `samples/tp-segments-sample.csv`와 같은 값 |
 | MODAPTS 동작 패턴 | `PATTERNS` 5종을 영상 길이만큼 반복 | 영상이 없으면 18초 데모로 분석(PR #2부터) |
-| 점검용 영상 | 20초 테스트 패턴 MP4(ffmpeg `testsrc`) | 저장소에는 없음, 필요하면 만든다 |
+| 샘플 영상 | `samples/sample-assembly-30s.mp4`: 6초 조립 사이클 5회 도형 영상(30초, 640×360) | 업로드 화면 링크로 내려받음. 첫 사이클 구간은 `samples/sample-assembly-30s-segments.csv` |
+| 구간 CSV 형식 | `start,end,type,level,code,reps,worker,desc`, `#` 줄은 설명 | "구간 CSV 불러오기·저장"(`tpImportSegmentsText`, `tpExportSegmentsCSV`) |
 
 ## 2. 동작분석·라인 밸런싱 시나리오 축
 시나리오는 "계측 → 분석 → 보정 → 편성 → 출력" 한 바퀴를 단위로 만든다.
@@ -73,7 +74,10 @@ e2e-playbook 범용 절차를 `vlm-prism`(영상 기반 MODAPTS 동작분석 + T
 - [ ] 여유시간 표는 작업자별 병렬 편성을 반영하고 음수가 없다.
 - [ ] 운영자 역할은 어떤 경로로도 코드를 저장할 수 없다.
 - [ ] 동작 설명에 따옴표·쉼표·`<`가 있어도 화면·CSV가 깨지지 않는다.
-- [ ] `vlm-prism/index.html`과 `vlm-prism.html`이 같은 내용이다.
+- [ ] `vlm-prism/index.html`과 `vlm-prism.html`이 샘플 링크 경로 외에는 같다.
+- [ ] 새로고침해도 분석·편집·구간이 남고, "저장된 작업 지우기"로 처음 상태가 된다. 깨진 저장값으로도 시작된다.
+- [ ] 구간 CSV는 저장 → 불러오기 왕복으로 값이 같고, 잘못된 행이 있으면 불러오지 않고 행 번호를 알려 준다.
+- [ ] 760px 이하 폭에서 헤더·메뉴·입력이 가로로 넘치지 않는다.
 
 ## 4. 플레이북 후보 (Playbook-01: 조립 라인 동작분석·편성 현장 사례)
 결과 수치는 샘플 구간·고정 패턴을 코드로 다시 계산해 테스트로 고정한 뒤에 쓴다.
