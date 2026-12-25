@@ -5,7 +5,7 @@
 | 파일 | 용도 | 쓰는 곳 |
 |---|---|---|
 | `sample-assembly-30s.mp4` | 6초 조립 사이클 5회(부품통 → 지그 → 검사대 → 복귀)를 도형으로 그린 30초 영상. 640×360, 24fps, 약 68KB | MODAPTS 업로드 & 분석, Time Prism 영상 계측 |
-| `sample-assembly-30s-segments.csv` | 위 영상 첫 사이클(0~6초) 계측 구간 5개 | Time Prism → 계측 구간 목록 → "구간 CSV 불러오기" 후 Preview |
+| `sample-assembly-30s-segments.csv` | 위 영상 첫 사이클(0~6초) 계측 구간 5개, 동작 열 예시 3개 포함(NT 5.03초 / 관측 6.0초) | Time Prism → 계측 구간 목록 → "구간 CSV 불러오기" 후 Preview |
 | `tp-segments-sample.csv` | 타이어 조립 라인 13구간·작업자 4명(관측 합 102.0초). 앱의 "샘플 구간 불러오기"와 같은 값 | Time Prism → "구간 CSV 불러오기" → 분석 실행 |
 
 ## 따라 하기
@@ -18,14 +18,16 @@
 ## CSV 형식
 
 ```
-start,end,type,level,code,reps,worker,desc
-0.00,2.00,manual,reach,M5,3,1,부품통에서 지그로 부품 이동
+start,end,type,level,code,seq,reps,worker,desc
+0.00,2.00,manual,reach,M5,M5 G1 M5,1,1,부품통에서 지그로 부품 이동
+3.00,4.50,manual,reach,M4,,3,2,검사대로 이동
 ```
 
 - `type`: manual(수작업) · machine(설비) · walk(보행) · wait(대기). 한글 이름도 받습니다.
 - `level`: reach · grasp · place · adjust · inspect · press · wait. 한글 이름도 받습니다.
-- `code`: MODAPTS 코드(M1~M6, G0·G1·G3, P0·P2·P5, R2, A14, E2, F1).
-- `reps`: 구간 안에서 그 동작을 반복한 횟수(1~999). 비우면 구간 길이 ÷ 코드 1회 시간으로 추정합니다. MODAPTS 기준 NT = MOD × 0.129초 × 횟수.
+- `code`: 대표 MODAPTS 코드(M1~M6, G0·G1·G3, P0·P2·P5, R2, A14, E2, F1).
+- `seq`: 동작 열. 구간 1사이클의 코드를 순서대로 공백으로 띄워 적습니다(예: `M5 G1 M5`). 비우면 `code` 1개로 계산합니다.
+- `reps`: 동작 열(또는 code)을 반복한 횟수(1~999). 비우면 구간 길이 ÷ 동작 열 1회 시간으로 추정합니다. MODAPTS 기준 NT = 동작 열 MOD 합 × 0.129초 × 횟수.
 - `worker`: 1~5(W-1~W-5). `desc`: 작업 설명(쉼표가 있으면 큰따옴표로 감쌉니다).
 - `#`으로 시작하는 줄은 설명으로 보고 건너뜁니다. 앱의 "구간 CSV 저장"이 같은 형식으로 저장합니다.
 

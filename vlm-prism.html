@@ -391,6 +391,8 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
   .edit-sum-grid{grid-template-columns:1fr 1fr!important}
 }
 .tp-pill{white-space:nowrap}
+.seq-input{width:140px;font-family:'JetBrains Mono',monospace}
+.seq-badges{display:inline-flex;flex-wrap:wrap;gap:3px;vertical-align:middle}
 .sample-links{margin-top:10px;font-size:12px;color:var(--text3);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .sample-links a{color:var(--primary);font-weight:600;text-decoration:none}
 .sample-links a:hover{text-decoration:underline}
@@ -747,7 +749,7 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
         </div>
         <div id="tpSegHint" role="status" style="font-size:12px;color:var(--text3);margin-bottom:8px"></div>
         <div class="table-wrap"><table>
-          <thead><tr><th>#</th><th>시작</th><th>종료</th><th>분류</th><th>Level 1</th><th>Level 2 / MODAPTS</th><th title="이 구간에서 같은 동작을 반복한 횟수. MODAPTS NT = MOD × 0.129s × 횟수">횟수</th><th>작업자</th><th>작업</th></tr></thead>
+          <thead><tr><th>#</th><th>시작</th><th>종료</th><th>분류</th><th>Level 1</th><th>Level 2 / 대표 코드</th><th title="구간 1사이클의 MODAPTS 동작 순서(예: M5 G1 M4 P5). 비우면 대표 코드 1개로 계산">동작 열</th><th title="동작 열(또는 대표 코드)을 반복한 횟수. MODAPTS NT = 동작 열 MOD 합 × 0.129s × 횟수">횟수</th><th>작업자</th><th>작업</th></tr></thead>
           <tbody id="tpSegmentTbody"></tbody>
         </table></div>
       </div>
@@ -1294,7 +1296,7 @@ function tpManualAppHtml(){
       <div class="card-title">Time Prism 기본 사용 흐름</div>
       <div class="manual-list">
         <div class="manual-step"><div class="manual-step-title">1. 영상 계측</div><div class="manual-step-body">Time Prism 탭의 영상 계측 메뉴에서 현장 영상을 로드합니다. 좌클릭은 시작/종료 마크를 순서대로 지정하고, 마우스 휠은 0.1초 단위로 프레임을 미세 이동합니다.</div></div>
-        <div class="manual-step"><div class="manual-step-title">2. 구간 속성 지정</div><div class="manual-step-body">구간 목록에서 수작업, 설비, 보행, 대기 중 하나를 선택하고 Level 1 동작군과 Level 2 MODAPTS 코드를 매핑합니다. 작업자 행도 함께 지정합니다. 횟수는 구간 안에서 그 동작을 반복한 수이며 MODAPTS NT = MOD × 0.129초 × 횟수입니다. 구간 목록은 "구간 CSV 불러오기·저장"으로 주고받을 수 있습니다(업로드 화면의 샘플 CSV 참고).</div></div>
+        <div class="manual-step"><div class="manual-step-title">2. 구간 속성 지정</div><div class="manual-step-body">구간 목록에서 수작업, 설비, 보행, 대기 중 하나를 선택하고 Level 1 동작군과 Level 2 MODAPTS 코드를 매핑합니다. 작업자 행도 함께 지정합니다. 동작 열에는 구간 1사이클의 MODAPTS 코드를 순서대로 적고(예: M5 G1 M4 P5), 횟수는 그 열을 반복한 수입니다. MODAPTS NT = 동작 열 MOD 합 × 0.129초 × 횟수이며, 동작 열을 비우면 대표 코드 1개로 계산합니다. 구간 목록은 "구간 CSV 불러오기·저장"으로 주고받을 수 있습니다(업로드 화면의 샘플 CSV 참고).</div></div>
         <div class="manual-step"><div class="manual-step-title">3. Time Prism 분석 실행</div><div class="manual-step-body">목표 택트타임, 작업자 수, 작업 강도, PDF 여유율, NT 기준을 입력한 뒤 분석을 실행하면 Gantt, 표준시간, Gap, 여유시간 지표가 계산됩니다.</div></div>
         <div class="manual-step"><div class="manual-step-title">4. Preview 검증</div><div class="manual-step-body">Preview 버튼을 누르면 구간 순서에 따라 비디오가 재생되고, Gantt의 작업 블록과 현재 시간 흐름을 함께 확인할 수 있습니다.</div></div>
       </div>
@@ -1334,7 +1336,7 @@ function tpManualLogicHtml(){
     <div class="card">
       <div class="card-title">표준시간 및 밸런싱 로직</div>
       <div class="manual-list">
-        <div class="manual-step"><div class="manual-step-title">정미시간(NT)</div><div class="manual-step-body">기본값은 MODAPTS 코드의 MOD 수 × 0.129초 × 구간 반복 횟수입니다. 옵션을 바꾸면 실측 평균 × 100% 레이팅 기준으로 NT를 계산할 수 있습니다.</div></div>
+        <div class="manual-step"><div class="manual-step-title">정미시간(NT)</div><div class="manual-step-body">기본값은 동작 열(비우면 대표 코드)의 MOD 합 × 0.129초 × 반복 횟수입니다. 옵션을 바꾸면 실측 평균 × 100% 레이팅 기준으로 NT를 계산할 수 있습니다.</div></div>
         <div class="manual-step"><div class="manual-step-title">표준시간(ST)</div><div class="manual-step-body">ST = NT × (1 + PDF 여유율)입니다. PDF는 개인(P), 피로(F), 지연(D)을 의미하며 경량 10~15%, 중량 15~20%, 과중 20~25% 범위로 적용합니다.</div></div>
         <div class="manual-step"><div class="manual-step-title">라인 밸런싱</div><div class="manual-step-body">작업자별 총 작업시간을 TT와 비교하고, 전체 작업량 ÷ (작업자 수 × Cycle Time)으로 편성효율을 산출합니다. 목표 기준은 85% 이상입니다.</div></div>
         <div class="manual-step"><div class="manual-step-title">여유시간 TF·FF·DF</div><div class="manual-step-body">Forward/Backward Pass로 EST, EFT, LST, LFT를 계산합니다. TF = LFT - EFT, FF는 후속 EST - 현재 EFT, DF = TF - FF이며 TF가 0이면 주공정선(CP)으로 표시합니다.</div></div>
@@ -2024,9 +2026,24 @@ function tpAddSegmentFromMarks(){
   });
   tpRenderSegments();
 }
-// 구간 길이를 코드 1회 시간으로 나눈 추정 반복 횟수(사용자가 표에서 고칠 수 있음).
-function tpEstimateReps(observed,code){
-  const one=(MODAPTS[code]?.mods||0)*MOD_S;
+// ── 동작 열: 구간 1사이클의 MODAPTS 코드 순서. 비어 있으면 대표 코드 1개.
+function tpSeqOf(s){ return Array.isArray(s.seq)&&s.seq.length?s.seq:[s.code]; }
+function tpSeqMods(codes){ return codes.reduce((m,c)=>m+(MODAPTS[c]?.mods||0),0); }
+function tpParseSeq(text){
+  const codes=String(text||'').toUpperCase().split(/[\s,+>→·\/]+/).filter(Boolean);
+  if(!codes.length) return {codes:[]};
+  if(codes.length>30) return {error:'동작 열은 30개까지 넣을 수 있습니다.'};
+  const bad=codes.filter(c=>!MODAPTS[c]);
+  if(bad.length) return {error:`동작 열에 MODAPTS 코드가 아닌 값이 있습니다: ${bad.slice(0,3).join(', ')} (예: M5 G1 M4 P5)`};
+  return {codes};
+}
+function tpSeqBadges(codes){
+  return `<span class="seq-badges">${codes.map(c=>`<span class="code-badge code-${MODAPTS[c]?.cat||'M'}">${c}</span>`).join('')}</span>`;
+}
+// 구간 길이를 동작 열(또는 대표 코드) 1회 시간으로 나눈 추정 반복 횟수(사용자가 표에서 고칠 수 있음).
+function tpEstimateReps(observed,codeOrSeq){
+  const codes=Array.isArray(codeOrSeq)?codeOrSeq:[codeOrSeq];
+  const one=tpSeqMods(codes)*MOD_S;
   return one>0?Math.max(1,Math.round(observed/one)):1;
 }
 function tpSeedSegments(render=true){
@@ -2055,6 +2072,7 @@ function tpRenderSegments(){
       <td><select class="edit-select" onchange="tpUpdateSegment(${i},'type',this.value)">${Object.entries(TP_TYPES).map(([k,v])=>`<option value="${k}"${k===s.type?' selected':''}>${v.label}</option>`).join('')}</select></td>
       <td><select class="edit-select" onchange="tpUpdateSegment(${i},'level',this.value)">${tpLevelOptions(s.level)}</select></td>
       <td><select class="edit-select" onchange="tpUpdateSegment(${i},'code',this.value)">${tpCodeOptions(s.level,s.code)}</select></td>
+      <td><input class="edit-input seq-input" value="${escHtml((s.seq||[]).join(' '))}" placeholder="${s.code}" title="예: M5 G1 M4 P5 · 비우면 대표 코드 ${s.code}" onchange="tpUpdateSegment(${i},'seq',this.value)"></td>
       <td><input class="edit-input" style="width:58px" type="number" min="1" max="999" step="1" value="${s.reps||1}" onchange="tpUpdateSegment(${i},'reps',this.value)"></td>
       <td><select class="edit-select" onchange="tpUpdateSegment(${i},'worker',this.value)">${[1,2,3,4,5].map(w=>`<option value="${w}"${w===s.worker?' selected':''}>W-${w}</option>`).join('')}</select></td>
       <td><button class="btn btn-danger btn-sm" onclick="tpDeleteSegment(${i})">삭제</button></td>
@@ -2063,7 +2081,7 @@ function tpRenderSegments(){
 }
 
 // ── 계측 구간 CSV 불러오기·저장 (samples/tp-segments-sample.csv 형식)
-const TP_SEG_CSV_HEADER=['start','end','type','level','code','reps','worker','desc'];
+const TP_SEG_CSV_HEADER=['start','end','type','level','code','seq','reps','worker','desc'];
 function parseCsv(text){
   const rows=[]; let row=[], cell='', q=false;
   text=text.replace(/^\uFEFF/,'');
@@ -2089,7 +2107,7 @@ function tpSegmentsFromCsv(text){
   const rows=parseCsv(text);
   if(!rows.length) return {error:'CSV에 데이터 행이 없습니다.'};
   const head=rows[0].map(h=>h.trim().toLowerCase());
-  const missing=TP_SEG_CSV_HEADER.filter(h=>h!=='desc'&&h!=='reps'&&!head.includes(h));
+  const missing=TP_SEG_CSV_HEADER.filter(h=>h!=='desc'&&h!=='reps'&&h!=='seq'&&!head.includes(h));
   if(missing.length) return {error:`CSV 첫 줄에 ${missing.join(', ')} 열이 필요합니다(샘플 CSV 형식 참고).`};
   const col=h=>head.indexOf(h);
   const segs=[], errs=[];
@@ -2099,16 +2117,19 @@ function tpSegmentsFromCsv(text){
     const type=tpKeyFrom(TP_TYPES,get('type')), level=tpKeyFrom(TP_LEVELS,get('level'));
     const code=get('code').toUpperCase(), worker=parseInt(get('worker').replace(/^W-/i,''));
     const reps=get('reps')===''?null:Number(get('reps'));
+    const seqR=tpParseSeq(get('seq'));
     if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start) errs.push(`${line}행: 시작·종료 시간`);
     else if(!type) errs.push(`${line}행: 분류 "${get('type')}"`);
     else if(!level) errs.push(`${line}행: Level 1 "${get('level')}"`);
     else if(!MODAPTS[code]) errs.push(`${line}행: MODAPTS 코드 "${get('code')}"`);
     else if(!(worker>=1&&worker<=5)) errs.push(`${line}행: 작업자 "${get('worker')}"(1~5)`);
+    else if(seqR.error) errs.push(`${line}행: 동작 열 "${get('seq')}"`);
     else if(reps!==null&&!(Number.isInteger(reps)&&reps>=1&&reps<=999)) errs.push(`${line}행: 횟수 "${get('reps')}"(1~999 정수)`);
     else {
       const observed=+(end-start).toFixed(2);
-      segs.push({id:segs.length+1,start:+start.toFixed(2),end:+end.toFixed(2),observed,type,level,code,
-        reps:reps??tpEstimateReps(observed,code),worker,desc:get('desc')||MODAPTS[code].desc});
+      const seq=seqR.codes;
+      segs.push({id:segs.length+1,start:+start.toFixed(2),end:+end.toFixed(2),observed,type,level,code,seq,
+        reps:reps??tpEstimateReps(observed,seq.length?seq:code),worker,desc:get('desc')||MODAPTS[code].desc});
     }
   });
   if(errs.length) return {error:`CSV를 불러오지 않았습니다. 확인할 값: ${errs.slice(0,4).join(' · ')}${errs.length>4?` 외 ${errs.length-4}건`:''}`};
@@ -2132,7 +2153,7 @@ function tpImportSegmentsFile(e){
 }
 function tpExportSegmentsCSV(){
   if(!tpState.segments.length){ setHint('tpSegHint','저장할 구간이 없습니다.',true); return; }
-  const rows=tpState.segments.map(s=>[s.start.toFixed(2),s.end.toFixed(2),s.type,s.level,s.code,s.reps||1,s.worker,csvCell(s.desc)].join(','));
+  const rows=tpState.segments.map(s=>[s.start.toFixed(2),s.end.toFixed(2),s.type,s.level,s.code,(s.seq||[]).join(' '),s.reps||1,s.worker,csvCell(s.desc)].join(','));
   dl('time_prism_segments.csv',['# Time Prism 계측 구간 (type: '+Object.keys(TP_TYPES).join('/')+', level: '+Object.keys(TP_LEVELS).join('/')+')',TP_SEG_CSV_HEADER.join(','),...rows].join('\n'),'text/csv;charset=utf-8');
   setHint('tpSegHint',`구간 ${tpState.segments.length}개를 CSV로 저장했습니다.`,false);
 }
@@ -2195,6 +2216,11 @@ function tpUpdateSegment(i,key,value){
     setHint('tpAnalyzeHint','',false);
   }
   else if(key==='worker') s.worker=parseInt(value)||1;
+  else if(key==='seq'){
+    const r=tpParseSeq(value);
+    if(r.error){ setHint('tpAnalyzeHint',`구간 #${s.id}: ${r.error} 이전 값으로 되돌렸습니다.`,true); tpRenderSegments(); return; }
+    s.seq=r.codes; setHint('tpAnalyzeHint','',false);
+  }
   else if(key==='reps'){
     const v=Number(value);
     if(!Number.isInteger(v)||v<1||v>999){
@@ -2257,10 +2283,11 @@ function tpBuildData(){
   let cumulative=0;
   const tasks=tpState.segments.map((s,i)=>{
     const info=MODAPTS[s.code]||MODAPTS.M3;
-    const nt=basis==='rating' ? s.observed : info.mods*MOD_S*(s.reps||1);
+    const seq=tpSeqOf(s), seqMods=tpSeqMods(seq);
+    const nt=basis==='rating' ? s.observed : seqMods*MOD_S*(s.reps||1);
     const st=nt*(1+allowance);
     cumulative+=s.observed;
-    return {...s,id:i+1,reps:s.reps||1,mods:info.mods,cat:info.cat,nt:+nt.toFixed(3),st:+st.toFixed(3),
+    return {...s,id:i+1,reps:s.reps||1,seq:seq,seqMods,mods:info.mods,cat:info.cat,nt:+nt.toFixed(3),st:+st.toFixed(3),
       gap:+(s.observed-nt).toFixed(3),cumulative:+cumulative.toFixed(2)};
   });
   return tpComputeBalance({tasks,allowance,workers,takt,basis,processName:document.getElementById('tpProcessName').value,date:new Date().toLocaleDateString('ko-KR')});
@@ -2313,7 +2340,7 @@ function tpRenderResults(){
     <div class="kpi-card purple"><div class="kpi-label">편성효율</div><div class="kpi-value" style="color:${d.eff>=85?tc.effGood:tc.effBad}">${d.eff}<span style="font-size:13px">%</span></div><div class="kpi-sub">보행/대기 ${wait.toFixed(1)}s</div></div>`;
   tpRenderGantt();
   document.getElementById('tpStdCalc').innerHTML=`
-    ${infoRowHtml('정미시간(NT)',`${totalNt.toFixed(3)}초 · ${d.basis==='rating'?'실측 관측시간 합계(레이팅 100%)':'MODAPTS 이론 시간 합계(MOD × 0.129s × 횟수)'}`)}
+    ${infoRowHtml('정미시간(NT)',`${totalNt.toFixed(3)}초 · ${d.basis==='rating'?'실측 관측시간 합계(레이팅 100%)':'MODAPTS 이론 시간 합계(동작 열 MOD 합 × 0.129s × 횟수)'}`)}
     ${infoRowHtml('PDF 여유율',`${(d.allowance*100).toFixed(0)}%`)}
     ${infoRowHtml('표준시간(ST)',`${totalSt.toFixed(3)}초 = NT × (1 + 여유율)`)}
     ${infoRowHtml('작업 강도 기준',document.getElementById('tpIntensity').selectedOptions[0].textContent)}`;
@@ -2321,14 +2348,14 @@ function tpRenderResults(){
   document.getElementById('tpGapList').innerHTML=gaps.map(t=>`
     <div style="padding:10px 0;border-bottom:1px solid var(--border)">
       <div class="flex justify-between"><strong>${escHtml(t.desc)}</strong><span style="font-family:'JetBrains Mono',monospace;color:${t.gap>0?'var(--red)':'var(--green)'}">${t.gap>0?'+':''}${t.gap.toFixed(2)}s</span></div>
-      <div style="font-size:12px;color:var(--text3)">${TP_TYPES[t.type].label} · ${t.code} · 실측 ${t.observed.toFixed(2)}s / NT ${t.nt.toFixed(3)}s</div>
+      <div style="font-size:12px;color:var(--text3)">${TP_TYPES[t.type].label} · ${t.seq.join(' ')} × ${t.reps} · 실측 ${t.observed.toFixed(2)}s / NT ${t.nt.toFixed(3)}s</div>
     </div>`).join('');
   document.getElementById('tpResultTbody').innerHTML=d.tasks.map(t=>`
     <tr>
       <td style="font-family:'JetBrains Mono',monospace;color:var(--text3)">${t.id}</td>
       <td><span class="tp-pill ${TP_TYPES[t.type].cls}">${TP_TYPES[t.type].label}</span></td>
       <td>${TP_LEVELS[t.level]?.label||t.level}</td>
-      <td><span class="code-badge code-${t.cat}">${t.code}</span></td>
+      <td>${tpSeqBadges(t.seq)} <span style="font-size:11px;color:var(--text3)">× ${t.reps}</span></td>
       <td style="font-family:'JetBrains Mono',monospace">${t.observed.toFixed(2)}</td>
       <td style="font-family:'JetBrains Mono',monospace">${t.nt.toFixed(3)}</td>
       <td style="font-family:'JetBrains Mono',monospace">${t.st.toFixed(3)}</td>
@@ -2347,7 +2374,7 @@ function tpRenderGantt(){
       const floatInfo=d.floats.find(f=>f.id===t.id);
       const klass=floatInfo?.critical?' cp':'';
       return `<div class="tp-block${klass}" draggable="true" ondragstart="tpDragTask(event,${t.id})" onclick="tpSeekTask(${t.id})"
-        style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%;background:${TP_TYPES[t.type].color}" title="${escHtml(t.desc)} · ${t.observed.toFixed(2)}s">${t.code}</div>`;
+        style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%;background:${TP_TYPES[t.type].color}" title="${escHtml(t.desc)} · ${t.observed.toFixed(2)}s · ${t.seq.join(' ')} × ${t.reps}">${t.seq.length>1?`${t.seq[0]}+${t.seq.length-1}`:t.seq[0]}</div>`;
     }).join('');
     return `<div class="tp-worker-row">
       <div class="tp-worker-label">W-${load.worker}</div>
@@ -2469,7 +2496,7 @@ function tpRenderReport(){
       <td>${t.id}</td><td style="font-family:'JetBrains Mono',monospace">${t.start.toFixed(2)}</td>
       <td style="font-family:'JetBrains Mono',monospace">${t.observed.toFixed(2)}</td>
       <td><span class="tp-pill ${TP_TYPES[t.type].cls}">${TP_TYPES[t.type].label}</span></td>
-      <td>${escHtml(t.desc)} <span class="code-badge code-${t.cat}">${t.code}</span></td>
+      <td>${escHtml(t.desc)} ${tpSeqBadges(t.seq)}</td>
       <td style="font-family:'JetBrains Mono',monospace">${t.cumulative.toFixed(2)}</td>
       <td style="font-family:'JetBrains Mono',monospace">${d.takt.toFixed(1)}</td>
       <td style="font-weight:900;color:${warn==='✕'?'var(--red)':warn==='!'?'var(--amber)':'var(--green)'}">${warn}</td>
@@ -2480,7 +2507,7 @@ function tpExportCSV(){
   const d=tpState.data; if(!d) return;
   const meta=[`# Time Prism 표준작업조합표`,`# 공정명: ${csvCell(d.processName)}`,`# TT: ${d.takt}s`,`# PDF 여유율: ${(d.allowance*100).toFixed(0)}%`,`# 편성효율: ${d.eff}%`,``];
   const hdr=['#','시작시간(C)','소요시간(D)','분류(E)','작업(F)','누적시간(G)','TT(H)','MODAPTS','NT','ST','작업자'];
-  const rows=d.tasks.map(t=>[t.id,t.start.toFixed(2),t.observed.toFixed(2),TP_TYPES[t.type].label,csvCell(t.desc),t.cumulative.toFixed(2),d.takt.toFixed(1),t.code,t.nt.toFixed(3),t.st.toFixed(3),`W-${t.worker}`]);
+  const rows=d.tasks.map(t=>[t.id,t.start.toFixed(2),t.observed.toFixed(2),TP_TYPES[t.type].label,csvCell(t.desc),t.cumulative.toFixed(2),d.takt.toFixed(1),t.seq.join('+')+(t.reps>1?`×${t.reps}`:''),t.nt.toFixed(3),t.st.toFixed(3),`W-${t.worker}`]);
   dl('time_prism_standard_work.csv',[...meta,hdr.join(','),...rows.map(r=>r.join(','))].join('\n'),'text/csv;charset=utf-8');
 }
 function tpExportJSON(){
