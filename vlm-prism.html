@@ -372,6 +372,27 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
 [data-theme="bluegreen"] .nav-section:first-child{border-top:none;margin-top:0;padding-top:14px}
 
 @media(max-width:1200px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.chart-grid,.manual-grid,.tp-layout,.tp-sim-grid{grid-template-columns:1fr}.logic-flow{grid-template-columns:1fr}}
+@media(max-width:760px){
+  .header{height:auto;min-height:56px;flex-wrap:wrap;padding:8px 12px;row-gap:6px}
+  .header-sub,.date-text,.h-sep{display:none}
+  .logo-wrap{flex-wrap:wrap;gap:8px}
+  .app-tabs{margin-left:0}
+  .header-title{font-size:14px}
+  .main{height:auto;min-height:calc(100vh - 56px);flex-direction:column}
+  .sidebar{width:auto;flex-direction:row;overflow-x:auto;padding:6px 8px;gap:4px;border-right:none;border-bottom:1px solid var(--sidebar-border,var(--border))}
+  .sidebar .nav-section{display:none}
+  .nav-item{white-space:nowrap;flex-shrink:0;padding:8px 12px;border-left:none;border-bottom:3px solid transparent;border-radius:8px}
+  .nav-item.active{border-bottom-color:var(--sidebar-primary,var(--primary))}
+  body.sidebar-collapsed .sidebar{display:none}
+  .content{padding:12px;overflow:visible}
+  .form-grid{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .upload-zone{padding:28px 16px}
+  .edit-sum-grid{grid-template-columns:1fr 1fr!important}
+}
+.sample-links{margin-top:10px;font-size:12px;color:var(--text3);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.sample-links a{color:var(--primary);font-weight:600;text-decoration:none}
+.sample-links a:hover{text-decoration:underline}
 @media print{.sidebar,.header{display:none!important}.main{height:auto}.content{padding:0}}
 </style>
 </head>
@@ -471,6 +492,7 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
           <div class="upload-sub">MP4 · AVI · MOV 지원 · 권장 1~30초 · 최대 500MB</div>
           <button class="btn btn-primary" style="pointer-events:none">파일 선택</button>
         </div>
+        <div class="sample-links">샘플 파일: <a href="vlm-prism/samples/sample-assembly-30s.mp4" download id="sampleVideoLink">🎬 샘플 공정 영상(30초)</a> <a href="vlm-prism/samples/README.md" target="_blank" rel="noopener">사용 방법</a></div>
         <input type="file" id="fileInput" class="hidden" accept="video/*" onchange="onFileSelect(event)">
         <div id="videoWrap" class="hidden">
           <video id="videoEl" controls></video>
@@ -521,8 +543,9 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
 
       <div class="card">
         <div class="card-title">분석 실행</div>
-        <div class="flex items-center gap-12">
+        <div class="flex items-center gap-12" style="flex-wrap:wrap">
           <button class="btn btn-primary" id="analyzeBtn" onclick="startAnalysis()" style="min-width:152px">▶ 분석 시작</button>
+          <button class="btn btn-secondary btn-sm" onclick="clearSavedWork()" title="이 브라우저에 저장된 설정·분석 결과를 지웁니다">🗑 저장된 작업 지우기</button>
           <div style="font-size:12px;color:var(--text3)" id="analyzeHint">영상을 올리지 않으면 18초 데모 동작으로 분석합니다.</div>
         </div>
         <div id="progressWrap" class="progress-wrap hidden">
@@ -646,6 +669,7 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
             <div class="upload-sub">좌클릭 구간 지정 · 우클릭 컨텍스트 · 마우스 휠 0.1초 미세 이동</div>
             <button class="btn btn-primary" style="pointer-events:none">영상 선택</button>
           </div>
+          <div class="sample-links">샘플 파일: <a href="vlm-prism/samples/sample-assembly-30s.mp4" download>🎬 샘플 공정 영상(30초)</a> <a href="vlm-prism/samples/sample-assembly-30s-segments.csv" download>📄 샘플 영상용 구간 CSV</a> <a href="vlm-prism/samples/tp-segments-sample.csv" download>📄 라인 13구간 CSV</a> <a href="vlm-prism/samples/README.md" target="_blank" rel="noopener">사용 방법</a></div>
           <input type="file" id="tpFileInput" class="hidden" accept="video/*" onchange="tpFileSelect(event)">
           <div id="tpVideoWrap" class="hidden">
             <video id="tpVideoEl" controls onwheel="tpWheelSeek(event)" onclick="tpCaptureMark(event)" oncontextmenu="tpOpenContext(event)"></video>
@@ -713,10 +737,16 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
       <div class="card">
         <div class="section-header">
           <div class="section-title">계측 구간 목록</div>
-          <button class="btn btn-secondary btn-sm" onclick="tpSeedSegments()">샘플 구간 불러오기</button>
+          <div class="flex gap-8" style="flex-wrap:wrap">
+            <button class="btn btn-secondary btn-sm" onclick="tpSeedSegments()">샘플 구간 불러오기</button>
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('tpCsvInput').click()">📂 구간 CSV 불러오기</button>
+            <button class="btn btn-secondary btn-sm" onclick="tpExportSegmentsCSV()">💾 구간 CSV 저장</button>
+          </div>
+          <input type="file" id="tpCsvInput" class="hidden" accept=".csv,text/csv" onchange="tpImportSegmentsFile(event)">
         </div>
+        <div id="tpSegHint" role="status" style="font-size:12px;color:var(--text3);margin-bottom:8px"></div>
         <div class="table-wrap"><table>
-          <thead><tr><th>#</th><th>시작</th><th>종료</th><th>분류</th><th>Level 1</th><th>Level 2 / MODAPTS</th><th>작업자</th><th>작업</th></tr></thead>
+          <thead><tr><th>#</th><th>시작</th><th>종료</th><th>분류</th><th>Level 1</th><th>Level 2 / MODAPTS</th><th title="이 구간에서 같은 동작을 반복한 횟수. MODAPTS NT = MOD × 0.129s × 횟수">횟수</th><th>작업자</th><th>작업</th></tr></thead>
           <tbody id="tpSegmentTbody"></tbody>
         </table></div>
       </div>
@@ -899,7 +929,7 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
               </div>
               <div class="manual-step">
                 <div class="manual-step-title">저장 및 재계산</div>
-                <div class="manual-step-body">저장 및 재계산을 누르면 현재 편집 테이블 순서대로 시작·종료 시간이 다시 배정되고, 수정된 코드 기준으로 MOD 합계, 예상 시간, 효율, 타임라인, 보고서가 갱신됩니다.</div>
+                <div class="manual-step-body">저장 및 재계산을 누르면 현재 편집 테이블 순서대로 시작·종료 시간이 다시 배정되고 MOD 합계, 예상 시간, 효율, 타임라인, 보고서가 갱신됩니다. 코드를 바꾸지 않은 동작은 영상 관측 시간을, 바꾸거나 새로 넣은 동작은 MOD × 0.129초를 씁니다.</div>
               </div>
               <div class="manual-step">
                 <div class="manual-step-title">보고서 내보내기</div>
@@ -951,7 +981,7 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
               </div>
               <div class="manual-step">
                 <div class="manual-step-title">시간 계산</div>
-                <div class="manual-step-body">각 동작 시간은 MOD 수 × 0.129초로 계산합니다. 예를 들어 M3는 3 MOD이므로 0.387초로 산출됩니다.</div>
+                <div class="manual-step-body">동작의 이론 시간은 MOD 수 × 0.129초입니다(M3 = 3 MOD = 0.387초). 분석 결과의 실제 작업 시간은 영상에서 관측한 시간이며, 영상 길이를 넘지 않습니다. 같은 영상 길이·설정이면 결과가 늘 같습니다.</div>
               </div>
               <div class="manual-step">
                 <div class="manual-step-title">효율 계산</div>
@@ -1019,19 +1049,19 @@ const TP_LEVELS={
   wait:{label:'대기/간섭',codes:['E2']},
 };
 const TP_SAMPLE_SEGMENTS=[
-  {type:'manual',level:'reach',code:'M5',desc:'원거리 부품통 접근',observed:5.4,worker:1},
-  {type:'manual',level:'grasp',code:'G3',desc:'타이어 부품 복잡 파지',observed:4.1,worker:1},
-  {type:'walk',level:'reach',code:'M6',desc:'설비 사이 보행 이동',observed:7.6,worker:1},
-  {type:'manual',level:'place',code:'P5',desc:'휠 위치 정밀 안착',observed:8.2,worker:1},
-  {type:'machine',level:'press',code:'A14',desc:'압입 장비 가동',observed:18.5,worker:2},
-  {type:'manual',level:'adjust',code:'R2',desc:'방향 조정',observed:5.8,worker:2},
-  {type:'wait',level:'wait',code:'E2',desc:'설비 완료 대기',observed:7.0,worker:2},
-  {type:'manual',level:'reach',code:'M4',desc:'공구 집기',observed:6.7,worker:3},
-  {type:'manual',level:'press',code:'A14',desc:'클립 체결',observed:10.4,worker:3},
-  {type:'manual',level:'inspect',code:'E2',desc:'육안 검사',observed:5.3,worker:3},
-  {type:'manual',level:'place',code:'P2',desc:'완성품 배출 위치 이동',observed:9.8,worker:4},
-  {type:'walk',level:'reach',code:'M5',desc:'팔레트 이동',observed:8.4,worker:4},
-  {type:'wait',level:'wait',code:'E2',desc:'후속 공정 대기',observed:4.8,worker:4},
+  {type:'manual',level:'reach',code:'M5',desc:'원거리 부품통 접근',observed:5.4,reps:7,worker:1},
+  {type:'manual',level:'grasp',code:'G3',desc:'타이어 부품 복잡 파지',observed:4.1,reps:9,worker:1},
+  {type:'walk',level:'reach',code:'M6',desc:'설비 사이 보행 이동',observed:7.6,reps:9,worker:1},
+  {type:'manual',level:'place',code:'P5',desc:'휠 위치 정밀 안착',observed:8.2,reps:11,worker:1},
+  {type:'machine',level:'press',code:'A14',desc:'압입 장비 가동',observed:18.5,reps:9,worker:2},
+  {type:'manual',level:'adjust',code:'R2',desc:'방향 조정',observed:5.8,reps:20,worker:2},
+  {type:'wait',level:'wait',code:'E2',desc:'설비 완료 대기',observed:7.0,reps:24,worker:2},
+  {type:'manual',level:'reach',code:'M4',desc:'공구 집기',observed:6.7,reps:11,worker:3},
+  {type:'manual',level:'press',code:'A14',desc:'클립 체결',observed:10.4,reps:5,worker:3},
+  {type:'manual',level:'inspect',code:'E2',desc:'육안 검사',observed:5.3,reps:18,worker:3},
+  {type:'manual',level:'place',code:'P2',desc:'완성품 배출 위치 이동',observed:9.8,reps:33,worker:4},
+  {type:'walk',level:'reach',code:'M5',desc:'팔레트 이동',observed:8.4,reps:11,worker:4},
+  {type:'wait',level:'wait',code:'E2',desc:'후속 공정 대기',observed:4.8,reps:16,worker:4},
 ];
 
 // ═══════════════════════════════════════
@@ -1087,6 +1117,7 @@ function setTheme(t){
     renderCharts(data.events, data.totalMods);
   }
   if(tpState.data) tpRenderAll();
+  saveWork();
 }
 
 // Theme-aware colors for JS use
@@ -1116,16 +1147,21 @@ function getTC(){
 // ═══════════════════════════════════════
 // Init
 // ═══════════════════════════════════════
-(function init(){
+function initApp(){
   document.getElementById('dateDisplay').textContent =
     new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit'}) + ' ' +
     new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
   buildRefTable();
   renderManualContent();
-  tpSeedSegments(true);
+  restoreWork();
+  restoringWork=true;
+  if(!tpState.segments.length) tpSeedSegments(true); else tpRenderSegments();
+  restoringWork=false;
   tpRenderSimulation();
   onRoleChange();
-})();
+  SAVE_FIELDS.forEach(id=>document.getElementById(id)?.addEventListener('change',saveWork));
+  document.getElementById('roleSelect').addEventListener('change',saveWork);
+}
 
 function buildRefTable(){
   const tb = document.getElementById('refTbody');
@@ -1173,6 +1209,7 @@ function switchAppMode(mode){
     document.getElementById('nav-upload').classList.add('active');
   }
   onRoleChange();
+  saveWork();
 }
 
 function toggleSidebar(){
@@ -1218,7 +1255,7 @@ function modaptsManualAppHtml(){
       <div class="card-title">편집 및 출력</div>
       <div class="manual-list">
         <div class="manual-step"><div class="manual-step-title">MODAPTS 코드 편집</div><div class="manual-step-body">상단 역할을 엔지니어 또는 PE/산업공학자로 변경한 뒤 MODAPTS 편집 탭을 엽니다. 각 동작 행에서 코드 드롭다운을 선택하면 MOD 수와 예상 시간이 즉시 갱신됩니다.</div></div>
-        <div class="manual-step"><div class="manual-step-title">저장 및 재계산</div><div class="manual-step-body">저장 및 재계산을 누르면 현재 편집 테이블 순서대로 시작·종료 시간이 다시 배정되고, 수정된 코드 기준으로 전체 결과가 갱신됩니다.</div></div>
+        <div class="manual-step"><div class="manual-step-title">저장 및 재계산</div><div class="manual-step-body">저장 및 재계산을 누르면 현재 편집 테이블 순서대로 시작·종료 시간이 다시 배정되고 전체 결과가 갱신됩니다. 코드를 바꾸지 않은 동작은 영상 관측 시간을 그대로 쓰고, 바꾸거나 새로 넣은 동작만 MOD × 0.129초로 계산하므로 바꾸지 않고 저장하면 결과가 그대로입니다.</div></div>
         <div class="manual-step"><div class="manual-step-title">보고서 내보내기</div><div class="manual-step-body">보고서 &amp; 내보내기 탭에서 CSV, JSON으로 결과를 저장하거나 화면에 보이는 보고서를 PDF로 다운로드합니다.</div></div>
         <div class="manual-note">운영자 역할에서는 편집 메뉴가 비활성화됩니다. 코드 보정은 엔지니어/PE 역할에서 수행하도록 설계되어 있습니다.</div>
       </div>
@@ -1244,7 +1281,7 @@ function modaptsManualLogicHtml(){
     </div></div>
     <div class="card"><div class="card-title">MODAPTS 산출 방식</div><div class="manual-list">
       <div class="manual-step"><div class="manual-step-title">코드 체계</div><div class="manual-step-body">M은 이동, G는 쥐기, P는 놓기, R은 재파지, A는 압력, E는 시선, F는 손가락 동작을 나타냅니다. 각 코드는 고유 MOD 값을 가집니다.</div></div>
-      <div class="manual-step"><div class="manual-step-title">시간 계산</div><div class="manual-step-body">각 동작 시간은 MOD 수 × 0.129초로 계산합니다. 예를 들어 M3는 3 MOD이므로 0.387초로 산출됩니다.</div></div>
+      <div class="manual-step"><div class="manual-step-title">시간 계산</div><div class="manual-step-body">동작의 이론 시간은 MOD 수 × 0.129초입니다(M3 = 3 MOD = 0.387초). 분석 결과의 실제 작업 시간은 영상에서 관측한 시간이며, 영상 길이를 넘지 않습니다. 같은 영상 길이·설정이면 결과가 늘 같습니다.</div></div>
       <div class="manual-step"><div class="manual-step-title">낭비 동작 판정</div><div class="manual-step-body">MOD 값이 큰 동작, 복잡 파지(G3), 압력 동작(A14) 등은 개선 검토 대상으로 표시됩니다.</div></div>
     </div></div>
   </div>`;
@@ -1256,7 +1293,7 @@ function tpManualAppHtml(){
       <div class="card-title">Time Prism 기본 사용 흐름</div>
       <div class="manual-list">
         <div class="manual-step"><div class="manual-step-title">1. 영상 계측</div><div class="manual-step-body">Time Prism 탭의 영상 계측 메뉴에서 현장 영상을 로드합니다. 좌클릭은 시작/종료 마크를 순서대로 지정하고, 마우스 휠은 0.1초 단위로 프레임을 미세 이동합니다.</div></div>
-        <div class="manual-step"><div class="manual-step-title">2. 구간 속성 지정</div><div class="manual-step-body">구간 목록에서 수작업, 설비, 보행, 대기 중 하나를 선택하고 Level 1 동작군과 Level 2 MODAPTS 코드를 매핑합니다. 작업자 행도 함께 지정합니다.</div></div>
+        <div class="manual-step"><div class="manual-step-title">2. 구간 속성 지정</div><div class="manual-step-body">구간 목록에서 수작업, 설비, 보행, 대기 중 하나를 선택하고 Level 1 동작군과 Level 2 MODAPTS 코드를 매핑합니다. 작업자 행도 함께 지정합니다. 횟수는 구간 안에서 그 동작을 반복한 수이며 MODAPTS NT = MOD × 0.129초 × 횟수입니다. 구간 목록은 "구간 CSV 불러오기·저장"으로 주고받을 수 있습니다(업로드 화면의 샘플 CSV 참고).</div></div>
         <div class="manual-step"><div class="manual-step-title">3. Time Prism 분석 실행</div><div class="manual-step-body">목표 택트타임, 작업자 수, 작업 강도, PDF 여유율, NT 기준을 입력한 뒤 분석을 실행하면 Gantt, 표준시간, Gap, 여유시간 지표가 계산됩니다.</div></div>
         <div class="manual-step"><div class="manual-step-title">4. Preview 검증</div><div class="manual-step-body">Preview 버튼을 누르면 구간 순서에 따라 비디오가 재생되고, Gantt의 작업 블록과 현재 시간 흐름을 함께 확인할 수 있습니다.</div></div>
       </div>
@@ -1296,7 +1333,7 @@ function tpManualLogicHtml(){
     <div class="card">
       <div class="card-title">표준시간 및 밸런싱 로직</div>
       <div class="manual-list">
-        <div class="manual-step"><div class="manual-step-title">정미시간(NT)</div><div class="manual-step-body">기본값은 MODAPTS 코드의 MOD 수 × 0.129초입니다. 옵션을 바꾸면 실측 평균 × 100% 레이팅 기준으로 NT를 계산할 수 있습니다.</div></div>
+        <div class="manual-step"><div class="manual-step-title">정미시간(NT)</div><div class="manual-step-body">기본값은 MODAPTS 코드의 MOD 수 × 0.129초 × 구간 반복 횟수입니다. 옵션을 바꾸면 실측 평균 × 100% 레이팅 기준으로 NT를 계산할 수 있습니다.</div></div>
         <div class="manual-step"><div class="manual-step-title">표준시간(ST)</div><div class="manual-step-body">ST = NT × (1 + PDF 여유율)입니다. PDF는 개인(P), 피로(F), 지연(D)을 의미하며 경량 10~15%, 중량 15~20%, 과중 20~25% 범위로 적용합니다.</div></div>
         <div class="manual-step"><div class="manual-step-title">라인 밸런싱</div><div class="manual-step-body">작업자별 총 작업시간을 TT와 비교하고, 전체 작업량 ÷ (작업자 수 × Cycle Time)으로 편성효율을 산출합니다. 목표 기준은 85% 이상입니다.</div></div>
         <div class="manual-step"><div class="manual-step-title">여유시간 TF·FF·DF</div><div class="manual-step-body">Forward/Backward Pass로 EST, EFT, LST, LFT를 계산합니다. TF = LFT - EFT, FF는 후속 EST - 현재 EFT, DF = TF - FF이며 TF가 0이면 주공정선(CP)으로 표시합니다.</div></div>
@@ -1306,12 +1343,15 @@ function tpManualLogicHtml(){
   </div>`;
 }
 
+function canEdit(){ return document.getElementById('roleSelect').value!=='operator'; }
 function onRoleChange(){
   const role = document.getElementById('roleSelect').value;
   const editNav = document.getElementById('nav-edit');
+  document.getElementById('saveBtn').disabled = role==='operator';
   if(role==='operator' && currentAppMode==='modapts'){
     editNav.style.opacity='0.35'; editNav.style.pointerEvents='none';
     editNav.title='엔지니어 또는 PE 역할 필요';
+    if(document.getElementById('panel-edit').classList.contains('active')) showPanel(data?'results':'upload');
   } else {
     editNav.style.opacity='1'; editNav.style.pointerEvents='auto'; editNav.title='';
   }
@@ -1345,7 +1385,7 @@ function loadVideo(file){
 // Analysis
 // ═══════════════════════════════════════
 const STEPS=[{l:'프레임\n추출',i:'📽'},{l:'손/부품\n추적',i:'🤚'},{l:'VLM\n분석',i:'🧠'},{l:'코드\n생성',i:'🏷'},{l:'결과\n계산',i:'✅'}];
-const STEP_MSGS=['영상에서 2 FPS로 프레임 추출 중...','Mediapipe 손 랜드마크 감지 및 추적 중...','VLM(GPT-4V)으로 동작 분류 중...','MODAPTS 코드 매핑 및 검증 중...','표준시간 대비 효율 계산 완료...'];
+const STEP_MSGS_DEFAULT=['영상에서 2 FPS로 프레임 추출 중...','Mediapipe 손 랜드마크 감지 및 추적 중...','VLM(GPT-4V)으로 동작 분류 중...','MODAPTS 코드 매핑 및 검증 중...','표준시간 대비 효율 계산 완료...'];
 
 function startAnalysis(){
   const btn=document.getElementById('analyzeBtn');
@@ -1370,11 +1410,20 @@ function startAnalysis(){
     setHint('analyzeHint',v.src?'':'영상 없이 18초 데모 동작으로 분석했습니다.',false);
     document.getElementById('doneAlert').classList.remove('hidden');
     btn.disabled=false; btn.textContent='▶ 재분석';
-    renderResults(); renderEdit(); renderReport();
+    renderResults(); renderEdit(); renderReport(); saveWork();
     setTimeout(()=>showPanel('results'),700);
   });
 }
 
+// 진행 문구: 선택한 샘플링 FPS와 분석 모드를 그대로 보여 준다.
+function stepMessages(){
+  const fps=document.getElementById('samplingFps').value;
+  const mode=document.getElementById('analysisMode').value;
+  const model={gpt4v:'GPT-4V',llava:'LLaVA-NeXT',mediapipe:'Mediapipe 규칙'}[mode]||mode;
+  return [`영상에서 ${fps} FPS로 프레임 추출 중...`,'Mediapipe 손 랜드마크 감지 및 추적 중...',
+    mode==='mediapipe'?'Mediapipe 규칙으로 동작 분류 중...':`VLM(${model})으로 동작 분류 중...`,
+    STEP_MSGS_DEFAULT[3],STEP_MSGS_DEFAULT[4]];
+}
 function runStep(i, done){
   if(i>=STEPS.length){ done(); return; }
   if(i>0){
@@ -1384,7 +1433,7 @@ function runStep(i, done){
   }
   document.getElementById('step'+i).classList.add('act');
   document.getElementById('pbarFill').style.width=((i+0.5)/STEPS.length*100)+'%';
-  document.getElementById('pbarText').textContent=STEP_MSGS[i];
+  document.getElementById('pbarText').textContent=stepMessages()[i];
   setTimeout(()=>runStep(i+1,done),[900,1300,2200,900,600][i]);
 }
 
@@ -1400,16 +1449,26 @@ const PATTERNS=[
   [{code:'M4',desc:'공구 집기 이동'},{code:'G1',desc:'공구 파지'},{code:'F1',desc:'버튼 조작'},{code:'M3',desc:'복귀 이동'},{code:'P2',desc:'공구 내려놓기'}],
 ];
 
+// 같은 영상 길이·설정이면 같은 결과가 나오도록 시드 난수를 쓴다(재현성).
+function seededRandom(seedText){
+  let h=2166136261;
+  for(const ch of seedText){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); }
+  let a=h>>>0;
+  return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; };
+}
 function buildData(dur){
   const evs=[]; let t=0,id=1,pi=0;
-  while(t<dur-0.3){
+  const val=id_=>document.getElementById(id_).value;
+  const rnd=seededRandom([dur.toFixed(2),val('analysisMode'),val('samplingFps'),val('partCount'),val('processName'),val('workerId')].join('|'));
+  outer: while(t<dur-0.3){
     for(const step of PATTERNS[pi%PATTERNS.length]){
       const info=MODAPTS[step.code]; if(!info) continue;
-      const actual=Math.max(info.mods*MOD_S,0.04)*(1+(Math.random()-.5)*.18);
+      let actual=+(Math.max(info.mods*MOD_S,0.04)*(1+(rnd()-.5)*.18)).toFixed(3);
+      if(t+actual>dur){ actual=+(dur-t).toFixed(3); if(actual<0.04) break outer; }
       evs.push({id:id++,code:step.code,desc:step.desc,mods:info.mods,duration:+actual.toFixed(3),
         startTime:+t.toFixed(3),endTime:+(t+actual).toFixed(3),cat:info.cat,color:info.color,
         isWaste:info.mods>=5||step.code==='G3'||step.code==='A14'});
-      t+=actual; if(t>=dur) break;
+      t+=actual; if(t>=dur-1e-9) break outer;
     }
     pi++;
   }
@@ -1446,7 +1505,7 @@ function renderResults(){
     <div class="kpi-card green">
       <div class="kpi-label">실제 작업 시간</div>
       <div class="kpi-value" style="color:${tc.kpiGreen}">${totalTime.toFixed(2)}<span style="font-size:13px;font-weight:500">s</span></div>
-      <div class="kpi-sub">${totalMods} MOD × 0.129s</div>
+      <div class="kpi-sub">영상 관측 · MOD 이론 ${(totalMods*MOD_S).toFixed(2)}s</div>
     </div>
     <div class="kpi-card amber">
       <div class="kpi-label">표준 시간</div>
@@ -1741,21 +1800,30 @@ function renderEdit(){
   document.getElementById('edit-empty').classList.add('hidden');
   document.getElementById('edit-content').classList.remove('hidden');
   document.getElementById('editTbody').innerHTML=data.events.map((e,i)=>`
-    <tr id="er${i}">
+    <tr id="er${i}" data-orig="${i}">
       <td style="color:var(--text3);font-family:'JetBrains Mono',monospace">${e.id}</td>
       <td><select class="edit-select" id="ec${i}" onchange="onCodeChange(${i})">${Object.keys(MODAPTS).map(c=>`<option value="${c}"${c===e.code?' selected':''}>${c}</option>`).join('')}</select></td>
       <td><input class="edit-input" style="width:192px" id="ed${i}" value="${escHtml(e.desc)}"></td>
       <td style="font-family:'JetBrains Mono',monospace" id="em${i}">${e.mods}</td>
-      <td style="font-family:'JetBrains Mono',monospace" id="et${i}">${(e.mods*MOD_S).toFixed(3)}</td>
+      <td style="font-family:'JetBrains Mono',monospace" id="et${i}">${e.duration.toFixed(3)}</td>
       <td><button class="btn btn-danger btn-sm" onclick="document.getElementById('er${i}').remove();calcEditSum()">삭제</button></td>
     </tr>`).join('');
   calcEditSum();
 }
 
+// 편집 행의 시간: 코드를 바꾸지 않은 동작은 영상 관측 시간을, 바꾸거나 새로 넣은 동작은 MOD × 0.129s를 쓴다.
+function editRowDuration(tr){
+  const idx=tr.id.replace('er','');
+  const sel=document.getElementById('ec'+idx); if(!sel) return null;
+  const info=MODAPTS[sel.value]; if(!info) return null;
+  const orig=data?.events?.[parseInt(tr.dataset.orig)];
+  const keep=tr.dataset.orig!==undefined && orig && orig.code===sel.value;
+  return {code:sel.value,info,dur:keep?orig.duration:+(info.mods*MOD_S).toFixed(3)};
+}
 function onCodeChange(i){
   const code=document.getElementById('ec'+i).value, info=MODAPTS[code];
   document.getElementById('em'+i).textContent=info.mods;
-  document.getElementById('et'+i).textContent=(info.mods*MOD_S).toFixed(3);
+  document.getElementById('et'+i).textContent=editRowDuration(document.getElementById('er'+i)).dur.toFixed(3);
   calcEditSum();
 }
 
@@ -1779,15 +1847,14 @@ function onDynChange(idx){
 }
 
 function calcEditSum(){
-  let mods=0, cnt=0;
+  let mods=0, cnt=0, sum=0;
   document.querySelectorAll('#editTbody tr').forEach(tr=>{
-    const idx=tr.id.replace('er','');
-    const sel=document.getElementById('ec'+idx); if(!sel) return;
-    const info=MODAPTS[sel.value]; if(info){ mods+=info.mods; cnt++; }
+    const r=editRowDuration(tr); if(!r) return;
+    mods+=r.info.mods; cnt++; sum+=r.dur;
   });
-  const tc=getTC(), t=mods*MOD_S, std=data?.stdMods||80, eff=mods>0?(std/mods*100):0;
+  const tc=getTC(), t=+sum.toFixed(3), stdT=(data?.stdMods||80)*MOD_S, eff=t>0?+(stdT/t*100).toFixed(1):0;
   document.getElementById('editSummary').innerHTML=`
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+    <div class="edit-sum-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
       <div><div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-weight:800;text-transform:uppercase;letter-spacing:.06em">총 동작 수</div><div style="font-size:26px;font-weight:900;font-family:'JetBrains Mono',monospace;color:${tc.kpiBlue}">${cnt}</div></div>
       <div><div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-weight:800;text-transform:uppercase;letter-spacing:.06em">총 MOD</div><div style="font-size:26px;font-weight:900;font-family:'JetBrains Mono',monospace;color:${tc.kpiGreen}">${mods}</div></div>
       <div><div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-weight:800;text-transform:uppercase;letter-spacing:.06em">예상 시간</div><div style="font-size:26px;font-weight:900;font-family:'JetBrains Mono',monospace;color:${tc.kpiAmber}">${t.toFixed(2)}s</div></div>
@@ -1796,6 +1863,7 @@ function calcEditSum(){
 }
 
 function saveEdits(){
+  if(!canEdit()){ setHint('editHint','운영자 역할은 편집할 수 없습니다. 엔지니어 또는 PE 역할로 바꾸세요.',true); return; }
   if(!document.querySelectorAll('#editTbody tr').length){
     setHint('editHint','동작 행이 하나도 없습니다. 행을 추가한 뒤 저장하세요.',true); return;
   }
@@ -1805,7 +1873,7 @@ function saveEdits(){
     const idx=tr.id.replace('er','');
     const sel=document.getElementById('ec'+idx), desc=document.getElementById('ed'+idx);
     if(!sel) return;
-    const code=sel.value, info=MODAPTS[code], dur=info.mods*MOD_S;
+    const {code,info,dur}=editRowDuration(tr);
     evs.push({id:id++,code,desc:desc?.value||info.desc,mods:info.mods,duration:+dur.toFixed(3),
       startTime:+t.toFixed(3),endTime:+(t+dur).toFixed(3),cat:info.cat,color:info.color,
       isWaste:info.mods>=5||code==='G3'||code==='A14'});
@@ -1816,7 +1884,7 @@ function saveEdits(){
   const stdTime=data.stdMods*MOD_S;
   data.events=evs; data.totalMods=totalMods; data.totalTime=+totalTime.toFixed(3);
   data.stdTime=+stdTime.toFixed(3); data.eff=+(stdTime/totalTime*100).toFixed(1);
-  renderResults(); renderReport();
+  renderResults(); renderEdit(); renderReport(); saveWork();
   const b=document.getElementById('saveBtn'); b.textContent='✅ 저장 완료!';
   setTimeout(()=>{ b.textContent='💾 저장 및 재계산'; },2000);
 }
@@ -1950,9 +2018,15 @@ function tpAddSegmentFromMarks(){
   const defaults=TP_SAMPLE_SEGMENTS[idx%TP_SAMPLE_SEGMENTS.length];
   tpState.segments.push({
     id:idx+1,start:tpState.markStart,end:tpState.markEnd,observed:+(tpState.markEnd-tpState.markStart).toFixed(2),
-    type:defaults.type,level:defaults.level,code:defaults.code,desc:defaults.desc,worker:defaults.worker
+    type:defaults.type,level:defaults.level,code:defaults.code,desc:defaults.desc,worker:defaults.worker,
+    reps:tpEstimateReps(tpState.markEnd-tpState.markStart,defaults.code)
   });
   tpRenderSegments();
+}
+// 구간 길이를 코드 1회 시간으로 나눈 추정 반복 횟수(사용자가 표에서 고칠 수 있음).
+function tpEstimateReps(observed,code){
+  const one=(MODAPTS[code]?.mods||0)*MOD_S;
+  return one>0?Math.max(1,Math.round(observed/one)):1;
 }
 function tpSeedSegments(render=true){
   let t=0;
@@ -1980,9 +2054,132 @@ function tpRenderSegments(){
       <td><select class="edit-select" onchange="tpUpdateSegment(${i},'type',this.value)">${Object.entries(TP_TYPES).map(([k,v])=>`<option value="${k}"${k===s.type?' selected':''}>${v.label}</option>`).join('')}</select></td>
       <td><select class="edit-select" onchange="tpUpdateSegment(${i},'level',this.value)">${tpLevelOptions(s.level)}</select></td>
       <td><select class="edit-select" onchange="tpUpdateSegment(${i},'code',this.value)">${tpCodeOptions(s.level,s.code)}</select></td>
+      <td><input class="edit-input" style="width:58px" type="number" min="1" max="999" step="1" value="${s.reps||1}" onchange="tpUpdateSegment(${i},'reps',this.value)"></td>
       <td><select class="edit-select" onchange="tpUpdateSegment(${i},'worker',this.value)">${[1,2,3,4,5].map(w=>`<option value="${w}"${w===s.worker?' selected':''}>W-${w}</option>`).join('')}</select></td>
       <td><button class="btn btn-danger btn-sm" onclick="tpDeleteSegment(${i})">삭제</button></td>
     </tr>`).join('');
+  saveWork();
+}
+
+// ── 계측 구간 CSV 불러오기·저장 (samples/tp-segments-sample.csv 형식)
+const TP_SEG_CSV_HEADER=['start','end','type','level','code','reps','worker','desc'];
+function parseCsv(text){
+  const rows=[]; let row=[], cell='', q=false;
+  text=text.replace(/^\uFEFF/,'');
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){ cell+='"'; i++; } else q=false; }
+      else cell+=c;
+    } else if(c==='"') q=true;
+    else if(c===','){ row.push(cell); cell=''; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=''; }
+    else cell+=c;
+  }
+  if(cell!==''||row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r=>r.some(v=>v.trim()!=='') && !r[0].trim().startsWith('#'));
+}
+function tpKeyFrom(map,value){
+  const v=String(value||'').trim();
+  if(map[v]) return v;
+  return Object.keys(map).find(k=>map[k].label===v)||null;
+}
+function tpSegmentsFromCsv(text){
+  const rows=parseCsv(text);
+  if(!rows.length) return {error:'CSV에 데이터 행이 없습니다.'};
+  const head=rows[0].map(h=>h.trim().toLowerCase());
+  const missing=TP_SEG_CSV_HEADER.filter(h=>h!=='desc'&&h!=='reps'&&!head.includes(h));
+  if(missing.length) return {error:`CSV 첫 줄에 ${missing.join(', ')} 열이 필요합니다(샘플 CSV 형식 참고).`};
+  const col=h=>head.indexOf(h);
+  const segs=[], errs=[];
+  rows.slice(1).forEach((r,k)=>{
+    const line=k+2, get=h=>col(h)>=0?(r[col(h)]||'').trim():'';
+    const start=Number(get('start')), end=Number(get('end'));
+    const type=tpKeyFrom(TP_TYPES,get('type')), level=tpKeyFrom(TP_LEVELS,get('level'));
+    const code=get('code').toUpperCase(), worker=parseInt(get('worker').replace(/^W-/i,''));
+    const reps=get('reps')===''?null:Number(get('reps'));
+    if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start) errs.push(`${line}행: 시작·종료 시간`);
+    else if(!type) errs.push(`${line}행: 분류 "${get('type')}"`);
+    else if(!level) errs.push(`${line}행: Level 1 "${get('level')}"`);
+    else if(!MODAPTS[code]) errs.push(`${line}행: MODAPTS 코드 "${get('code')}"`);
+    else if(!(worker>=1&&worker<=5)) errs.push(`${line}행: 작업자 "${get('worker')}"(1~5)`);
+    else if(reps!==null&&!(Number.isInteger(reps)&&reps>=1&&reps<=999)) errs.push(`${line}행: 횟수 "${get('reps')}"(1~999 정수)`);
+    else {
+      const observed=+(end-start).toFixed(2);
+      segs.push({id:segs.length+1,start:+start.toFixed(2),end:+end.toFixed(2),observed,type,level,code,
+        reps:reps??tpEstimateReps(observed,code),worker,desc:get('desc')||MODAPTS[code].desc});
+    }
+  });
+  if(errs.length) return {error:`CSV를 불러오지 않았습니다. 확인할 값: ${errs.slice(0,4).join(' · ')}${errs.length>4?` 외 ${errs.length-4}건`:''}`};
+  if(!segs.length) return {error:'CSV에 구간 행이 없습니다.'};
+  return {segments:segs};
+}
+function tpImportSegmentsText(text,name='CSV'){
+  const r=tpSegmentsFromCsv(text);
+  if(r.error){ setHint('tpSegHint',r.error,true); return false; }
+  tpState.segments=r.segments; tpState.data=null;
+  tpRenderSegments();
+  setHint('tpSegHint',`${name}에서 구간 ${r.segments.length}개를 불러왔습니다.`,false);
+  return true;
+}
+function tpImportSegmentsFile(e){
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>tpImportSegmentsText(String(rd.result),f.name);
+  rd.readAsText(f,'utf-8');
+  e.target.value='';
+}
+function tpExportSegmentsCSV(){
+  if(!tpState.segments.length){ setHint('tpSegHint','저장할 구간이 없습니다.',true); return; }
+  const rows=tpState.segments.map(s=>[s.start.toFixed(2),s.end.toFixed(2),s.type,s.level,s.code,s.reps||1,s.worker,csvCell(s.desc)].join(','));
+  dl('time_prism_segments.csv',['# Time Prism 계측 구간 (type: '+Object.keys(TP_TYPES).join('/')+', level: '+Object.keys(TP_LEVELS).join('/')+')',TP_SEG_CSV_HEADER.join(','),...rows].join('\n'),'text/csv;charset=utf-8');
+  setHint('tpSegHint',`구간 ${tpState.segments.length}개를 CSV로 저장했습니다.`,false);
+}
+
+// ── 작업 저장(브라우저 localStorage). 영상 파일은 저장하지 않는다.
+const SAVE_KEY='vlmPrism.v1';
+const SAVE_FIELDS=['processName','workerId','stdMods','analysisMode','samplingFps','partCount',
+  'tpProcessName','tpTaktTime','tpWorkerCount','tpIntensity','tpAllowance','tpStandardBasis'];
+let restoringWork=false;
+function storage(){ try{ const ls=window.localStorage; ls.getItem(SAVE_KEY); return ls; }catch(e){ return null; } }
+function saveWork(){
+  if(restoringWork) return;
+  const ls=storage(); if(!ls) return;
+  const fields={}; SAVE_FIELDS.forEach(id=>{ const el=document.getElementById(id); if(el) fields[id]=el.value; });
+  try{
+    ls.setItem(SAVE_KEY,JSON.stringify({v:1,savedAt:new Date().toISOString(),fields,
+      theme:currentTheme,role:document.getElementById('roleSelect').value,mode:currentAppMode,
+      data,tpSegments:tpState.segments,tpAnalyzed:!!tpState.data}));
+  }catch(e){}
+}
+function restoreWork(){
+  const ls=storage(); if(!ls) return false;
+  let w=null; try{ w=JSON.parse(ls.getItem(SAVE_KEY)||'null'); }catch(e){ w=null; }
+  if(!w||w.v!==1) return false;
+  restoringWork=true;
+  try{
+    Object.entries(w.fields||{}).forEach(([id,v])=>{ const el=document.getElementById(id); if(el) el.value=v; });
+    if(w.theme&&document.getElementById('themeBtn-'+w.theme)) setTheme(w.theme);
+    if(w.role) document.getElementById('roleSelect').value=w.role;
+    if(Array.isArray(w.tpSegments)) tpState.segments=w.tpSegments;
+    if(w.data&&Array.isArray(w.data.events)&&w.data.events.length){
+      data=w.data;
+      renderResults(); renderEdit(); renderReport();
+      document.getElementById('analyzeBtn').textContent='▶ 재분석';
+      setHint('analyzeHint',`이전 분석 결과(${w.data.events.length}개 동작)를 불러왔습니다. 영상은 다시 올려야 합니다.`,false);
+    }
+    if(w.mode==='timeprism') switchAppMode('timeprism');
+    if(w.tpAnalyzed&&tpState.segments.length){
+      const built=tpBuildData();
+      if(built){ tpState.data=built; tpRenderAll(); }
+    }
+  } finally { restoringWork=false; }
+  return true;
+}
+function clearSavedWork(){
+  const ls=storage();
+  if(ls){ try{ ls.removeItem(SAVE_KEY); }catch(e){} }
+  setHint('analyzeHint',ls?'이 브라우저에 저장된 작업을 지웠습니다. 새로고침하면 처음 상태로 시작합니다.':'이 브라우저에서는 저장 기능을 쓸 수 없습니다.',false);
 }
 function tpUpdateSegment(i,key,value){
   const s=tpState.segments[i]; if(!s) return;
@@ -1997,6 +2194,14 @@ function tpUpdateSegment(i,key,value){
     setHint('tpAnalyzeHint','',false);
   }
   else if(key==='worker') s.worker=parseInt(value)||1;
+  else if(key==='reps'){
+    const v=Number(value);
+    if(!Number.isInteger(v)||v<1||v>999){
+      setHint('tpAnalyzeHint',`구간 #${s.id}: 횟수는 1~999 사이 정수로 입력하세요. 이전 값으로 되돌렸습니다.`,true);
+      tpRenderSegments(); return;
+    }
+    s.reps=v; setHint('tpAnalyzeHint','',false);
+  }
   else {
     s[key]=value;
     if(key==='level'){
@@ -2005,6 +2210,7 @@ function tpUpdateSegment(i,key,value){
       return;
     }
   }
+  saveWork();
 }
 function tpDeleteSegment(i){
   tpState.segments.splice(i,1);
@@ -2019,7 +2225,7 @@ function tpStartAnalysis(){
   if(!built) return;
   tpState.data=built;
   setHint('tpAnalyzeHint','',false);
-  tpRenderAll();
+  tpRenderAll(); saveWork();
   showPanel('tp-results');
 }
 // TP 입력값 검증. 문제가 있으면 안내하고 null을 돌려준다.
@@ -2050,10 +2256,10 @@ function tpBuildData(){
   let cumulative=0;
   const tasks=tpState.segments.map((s,i)=>{
     const info=MODAPTS[s.code]||MODAPTS.M3;
-    const nt=basis==='rating' ? s.observed : info.mods*MOD_S;
+    const nt=basis==='rating' ? s.observed : info.mods*MOD_S*(s.reps||1);
     const st=nt*(1+allowance);
     cumulative+=s.observed;
-    return {...s,id:i+1,mods:info.mods,cat:info.cat,nt:+nt.toFixed(3),st:+st.toFixed(3),
+    return {...s,id:i+1,reps:s.reps||1,mods:info.mods,cat:info.cat,nt:+nt.toFixed(3),st:+st.toFixed(3),
       gap:+(s.observed-nt).toFixed(3),cumulative:+cumulative.toFixed(2)};
   });
   return tpComputeBalance({tasks,allowance,workers,takt,basis,processName:document.getElementById('tpProcessName').value,date:new Date().toLocaleDateString('ko-KR')});
@@ -2106,7 +2312,7 @@ function tpRenderResults(){
     <div class="kpi-card purple"><div class="kpi-label">편성효율</div><div class="kpi-value" style="color:${d.eff>=85?tc.effGood:tc.effBad}">${d.eff}<span style="font-size:13px">%</span></div><div class="kpi-sub">보행/대기 ${wait.toFixed(1)}s</div></div>`;
   tpRenderGantt();
   document.getElementById('tpStdCalc').innerHTML=`
-    ${infoRowHtml('정미시간(NT)',`${totalNt.toFixed(3)}초 · MODAPTS 이론 시간 합계`)}
+    ${infoRowHtml('정미시간(NT)',`${totalNt.toFixed(3)}초 · ${d.basis==='rating'?'실측 관측시간 합계(레이팅 100%)':'MODAPTS 이론 시간 합계(MOD × 0.129s × 횟수)'}`)}
     ${infoRowHtml('PDF 여유율',`${(d.allowance*100).toFixed(0)}%`)}
     ${infoRowHtml('표준시간(ST)',`${totalSt.toFixed(3)}초 = NT × (1 + 여유율)`)}
     ${infoRowHtml('작업 강도 기준',document.getElementById('tpIntensity').selectedOptions[0].textContent)}`;
@@ -2158,7 +2364,7 @@ function tpDropTask(e,worker){
   seg.worker=worker;
   const built=tpBuildData(); if(!built) return;
   tpState.data=built;
-  tpRenderAll();
+  tpRenderAll(); saveWork();
 }
 function tpSeekTask(id){
   const t=tpState.data?.tasks.find(x=>x.id===id);
@@ -2215,7 +2421,7 @@ function tpAutoBalance(){
   const built=tpBuildData(); if(!built) return;
   tpState.data=built;
   setHint('tpAnalyzeHint','',false);
-  tpRenderAll();
+  tpRenderAll(); saveWork();
 }
 function tpModCodeByDistance(cm){
   if(cm<=2.5) return 'M1';
@@ -2372,6 +2578,8 @@ function dl(name,content,mime){
   const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(b),download:name});
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
 }
+// 모든 상수·함수가 정의된 뒤 시작한다(저장값 복원이 뒤쪽 상수를 쓴다).
+initApp();
 </script>
 </body>
 </html>
