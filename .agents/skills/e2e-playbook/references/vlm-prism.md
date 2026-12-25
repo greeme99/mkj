@@ -9,7 +9,8 @@ e2e-playbook 범용 절차를 `vlm-prism`(영상 기반 MODAPTS 동작분석 + T
 - 빌드·패키지·CI 없음. 외부 스크립트는 CDN(Chart.js 4.4, html2canvas 1.4, jsPDF 2.5).
 - 분석은 시뮬레이션이다. 실제 VLM·OpenCV·Mediapipe 호출은 없고, `buildData()`가 정해진 동작 패턴(PATTERNS)으로 영상 길이를 채운다. 시드 난수라 같은 영상 길이·설정이면 결과가 같고, 마지막 동작은 영상 길이에서 자른다.
 - 저장: 설정·분석·편집·TP 구간·TP 결과·테마·역할·모드를 localStorage `vlmPrism.v1`에 저장하고 시작할 때 복원한다(영상 파일 제외). 시작 코드 `initApp()`은 스크립트 맨 끝에서 부른다(복원이 뒤쪽 상수를 쓰므로).
-- 재실행: `vlm-prism/tests/e2e-harness.js` (jsdom). 사용법은 파일 머리말.
+- 재실행: `vlm-prism/tests/e2e-harness.js` (jsdom). 사용법은 파일 머리말. 판정은 `vlm-prism/tests/check-results.js`(실패·오류가 있으면 종료 코드 1).
+- CI: `.github/workflows/vlm-prism-e2e.yml`이 PR·main 푸시마다 사본 동기화 확인 + 하네스 + 판정을 돌린다. 시나리오를 더하면 하네스에 `rec(...)`를 넣고 시나리오 북을 다시 만든다.
 
 ### 화면 (라우트 없음, `showPanel(id)` 패널 전환)
 | 모드 | 패널 id | 메뉴 | 핵심 함수 |
