@@ -391,6 +391,14 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
   .edit-sum-grid{grid-template-columns:1fr 1fr!important}
 }
 .tp-pill{white-space:nowrap}
+.pb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.pb-card{display:flex;flex-direction:column;gap:10px;margin-bottom:0}
+.pb-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pb-id{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:800;color:var(--primary)}
+.pb-q{font-size:15px;font-weight:800;line-height:1.45;color:var(--text)}
+.pb-a{padding:10px 12px;border-radius:8px;background:rgba(var(--primary-rgb),.08);border:1px solid rgba(var(--primary-rgb),.2);font-size:13px;color:var(--text);line-height:1.55}
+.pb-steps{margin:0;padding-left:18px;font-size:12px;color:var(--text2);line-height:1.7}
+.pb-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;font-size:11px;color:var(--text3)}
 .seq-input{width:140px;font-family:'JetBrains Mono',monospace}
 .seq-badges{display:inline-flex;flex-wrap:wrap;gap:3px;vertical-align:middle}
 .sample-links{margin-top:10px;font-size:12px;color:var(--text3);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
@@ -476,6 +484,7 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
     <div class="nav-item nav-timeprism hidden" id="nav-tp-sim" onclick="showPanel('tp-sim')"><span class="nav-icon">🏗️</span> 3D ROI 시뮬레이션</div>
     <div class="nav-item nav-timeprism hidden" id="nav-tp-report" onclick="showPanel('tp-report')"><span class="nav-icon">📤</span> 표준작업표 출력</div>
     <div class="nav-section">참고</div>
+    <div class="nav-item" id="nav-playbook" onclick="showPanel('playbook')"><span class="nav-icon">🧭</span> Playbook-01 현장 사례</div>
     <div class="nav-item" id="nav-manual" onclick="showPanel('manual')"><span class="nav-icon">📘</span> 사용자 매뉴얼</div>
     <div class="nav-item nav-modapts" id="nav-ref" onclick="showRef()"><span class="nav-icon">📖</span> MODAPTS 코드표</div>
   </nav>
@@ -882,6 +891,18 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
       </div>
     </div>
 
+    <!-- ■ PANEL: Playbook-01 ■ -->
+    <div class="panel" id="panel-playbook">
+      <div class="manual-hero">
+        <div>
+          <div class="manual-title">Playbook-01 · 조립 라인 동작분석·편성 현장 사례</div>
+          <div class="manual-sub">현장에서 자주 받는 질문 8가지를 샘플 데이터로 바로 열어 봅니다. 결론의 수치는 E2E 시나리오(PB-01~08)가 매번 다시 계산해 확인합니다.</div>
+        </div>
+      </div>
+      <div class="manual-note" style="margin-bottom:16px">"데모 열기"는 지금 화면의 분석 결과·계측 구간을 샘플로 바꿉니다. 내 작업을 남기려면 먼저 보고서·구간 CSV로 저장하세요.</div>
+      <div class="pb-grid" id="pbGrid"></div>
+    </div>
+
     <!-- ■ PANEL: Manual ■ -->
     <div class="panel" id="panel-manual">
       <div class="manual-hero">
@@ -1156,6 +1177,7 @@ function initApp(){
     new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
   buildRefTable();
   renderManualContent();
+  renderPlaybook();
   restoreWork();
   restoringWork=true;
   if(!tpState.segments.length) tpSeedSegments(true); else tpRenderSegments();
@@ -2608,6 +2630,105 @@ function dl(name,content,mime){
   const b=new Blob(['﻿'+content],{type:mime});
   const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(b),download:name});
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+// ═══════════════════════════════════════
+// Playbook-01: 조립 라인 동작분석·편성 현장 사례
+// 결론 수치는 tests/e2e-harness.js의 PB-01~08이 데모를 다시 열어 확인한다.
+// ═══════════════════════════════════════
+const PB_VIDEO_SEGMENTS_CSV=`start,end,type,level,code,seq,reps,worker,desc
+0.00,2.00,manual,reach,M5,M5 G1 M5,1,1,부품통에서 지그로 부품 이동
+2.00,3.00,manual,place,P5,P5 R2,1,1,지그 정밀 안착
+3.00,4.50,manual,reach,M4,,3,2,검사대로 이동
+4.50,5.00,manual,inspect,E2,,2,2,육안 검사
+5.00,6.00,walk,reach,M5,M5 P0,1,2,부품통 복귀`;
+const PB_DEFAULTS={processName:'PCB 조립 공정',workerId:'W-001',stdMods:'80',analysisMode:'gpt4v',samplingFps:'2',partCount:'2개',
+  tpProcessName:'타이어 조립 라인',tpTaktTime:'30',tpWorkerCount:'4',tpIntensity:'0.18',tpAllowance:'18',tpStandardBasis:'modapts'};
+function pbSetDefaults(ids){
+  ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.value=PB_DEFAULTS[id]; });
+}
+function pbHasOwnWork(){
+  const sample=JSON.stringify(TP_SAMPLE_SEGMENTS.map(s=>[s.code,s.observed,s.worker,s.reps]));
+  const now=JSON.stringify(tpState.segments.map(s=>[s.code,s.observed,s.worker,s.reps]));
+  return !!data || (tpState.segments.length && sample!==now) || tpState.segments.some(s=>s.seq&&s.seq.length);
+}
+function pbConfirm(){
+  return !pbHasOwnWork() || window.confirm('지금 화면의 분석 결과·계측 구간을 샘플 데모로 바꿉니다. 계속할까요?');
+}
+// MODAPTS 데모: 영상 없이 18초 데모 동작을 기본 설정으로 바로 분석(진행 애니메이션 없이).
+function pbModaptsDemo(){
+  if(currentAppMode!=='modapts') switchAppMode('modapts');
+  pbSetDefaults(['processName','workerId','stdMods','analysisMode','samplingFps','partCount']);
+  data=buildData(18);
+  document.getElementById('analyzeBtn').textContent='▶ 재분석';
+  setHint('analyzeHint','Playbook-01 데모: 영상 없이 18초 데모 동작으로 분석했습니다.',false);
+  renderResults(); renderEdit(); renderReport(); saveWork();
+}
+function pbTpDemo(){
+  if(currentAppMode!=='timeprism') switchAppMode('timeprism');
+  pbSetDefaults(['tpProcessName','tpTaktTime','tpWorkerCount','tpIntensity','tpAllowance','tpStandardBasis']);
+  tpSeedSegments();
+  const built=tpBuildData(); if(!built) return false;
+  tpState.data=built; setHint('tpAnalyzeHint','',false); tpRenderAll(); saveWork();
+  return true;
+}
+function pbScrollTo(id){ requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView?.({behavior:'smooth',block:'start'})); }
+const PLAYBOOK_01=[
+  {id:'PB-01',mode:'MODAPTS',q:'이 작업자 사이클이 표준보다 얼마나 긴가?',
+   a:'18초 데모에서 동작 58개, 실제 작업 시간 <b>18.00초</b>로 표준 10.32초(80 MOD)보다 <b>7.68초(1.74배)</b> 깁니다. 효율 <b>57.3%</b>.',
+   steps:['MODAPTS 탭 → 업로드 & 분석에서 표준시간 80 MOD 확인','영상 없이 "분석 시작"(18초 데모) 또는 내 영상 업로드','분석 결과 KPI의 실제 작업 시간·효율 확인'],
+   open(){ pbModaptsDemo(); showPanel('results'); }},
+  {id:'PB-02',mode:'MODAPTS',q:'낭비 동작 중 무엇부터 줄일까?',
+   a:'낭비 동작 9건 중 <b>P5 정밀 놓기 5회(25 MOD·3.20초)</b>가 가장 큽니다. 가이드 핀·지그로 P2 수준으로 낮추는 것이 먼저이고, 다음은 M5 2회(1.30초)·G3 2회(0.76초)입니다.',
+   steps:['PB-01 결과에서 "낭비 동작 분석" 카드로 이동','MOD 합이 큰 코드부터 개선 제안 확인','동작 상세 목록에서 해당 동작의 시작·종료 시각 확인'],
+   open(){ pbModaptsDemo(); showPanel('results'); pbScrollTo('wasteList'); }},
+  {id:'PB-03',mode:'MODAPTS',q:'VLM이 잘못 붙인 코드를 고치면 효율이 어떻게 바뀌나?',
+   a:'4번 동작을 <b>P5 → P2</b>로 고치면 그 동작만 MOD 이론시간(0.258초)으로 바뀌어 실제 시간 18.00 → <b>17.67초</b>, 효율 57.3 → <b>58.4%</b>. 고치지 않은 동작은 영상 관측 시간을 그대로 씁니다.',
+   steps:['상단 역할을 엔지니어로 바꾸기(운영자는 편집 잠김)','MODAPTS 편집에서 4번 동작 코드를 P5 → P2로 변경','"수정 후 효율" 확인 뒤 "저장 및 재계산"'],
+   open(){ pbModaptsDemo(); document.getElementById('roleSelect').value='engineer'; onRoleChange(); saveWork(); showPanel('edit'); }},
+  {id:'PB-04',mode:'Time Prism',q:'4명 라인에서 TT 30초를 넘는 사람은 누구인가?',
+   a:'<b>W-2가 31.3초</b>로 TT 30초를 넘습니다(압입 18.5초 + 방향 조정 + 대기). 편성효율 <b>81.5%</b>로 목표 85%에 못 미칩니다.',
+   steps:['Time Prism 탭 → "샘플 구간 불러오기"(타이어 조립 라인 13구간)','TT 30초·작업자 4명으로 분석 실행','라인 밸런싱에서 과부하 작업자와 편성효율 확인'],
+   open(){ if(pbTpDemo()) showPanel('tp-balance'); }},
+  {id:'PB-05',mode:'Time Prism',q:'자동 재편성하면 편성효율 목표 85%를 넘길 수 있나?',
+   a:'자동 재편성 후 편성효율 <b>92.4%</b>, Cycle 31.3 → <b>27.6초</b>로 모든 작업자가 TT 30초 안에 들어옵니다(부하 23.8/27.3/27.6/23.3초).',
+   steps:['PB-04 상태에서 라인 밸런싱 → "자동 재편성"','편성효율·Cycle과 작업자별 부하 비교','Gantt에서 블록을 끌어 손으로 다듬기'],
+   open(){ if(pbTpDemo()){ tpAutoBalance(); showPanel('tp-balance'); } }},
+  {id:'PB-06',mode:'Time Prism',q:'부품통을 20cm 당기면 1년에 몇 시간이 줄어드나?',
+   a:'45 → 25cm면 이동 코드가 <b>M5 → M4</b>로 낮아져 사이클당 <b>0.129초</b>, 1,200개/일 × 250일 기준 <b>연간 10.8시간</b>이 줄어듭니다.',
+   steps:['Time Prism → 3D ROI 시뮬레이션','부품통 거리 45cm, 개선 후 25cm, 일 생산량 1,200개','이동 코드 변화와 연간 절감 시간 확인(250일 기준)'],
+   open(){
+     if(currentAppMode!=='timeprism') switchAppMode('timeprism');
+     document.getElementById('tpBinDistance').value=45; document.getElementById('tpNewDistance').value=25; document.getElementById('tpDailyQty').value=1200;
+     tpRenderSimulation(); showPanel('tp-sim'); }},
+  {id:'PB-07',mode:'Time Prism',q:'표준작업조합표를 ERP·SCM에 넘기려면 무엇이 들어가야 하나?',
+   a:'구간 13행마다 시작·소요·분류·작업·누적·TT와 MODAPTS 동작 열, NT·ST, 작업자가 들어갑니다. 샘플 합계 NT <b>88.75초</b>, ST <b>104.73초</b>(PDF 18%). ERP에는 공정명·작업자별 부하·ST·TT 초과 여부·보행/대기 시간을 넘깁니다.',
+   steps:['PB-04 분석 뒤 표준작업표 출력','시작·소요·분류·작업·누적·TT 열 확인','CSV·JSON·PDF로 내려받아 ERP 전송 필드와 맞추기'],
+   open(){ if(pbTpDemo()) showPanel('tp-report'); }},
+  {id:'PB-08',mode:'Time Prism',q:'한 구간에 동작이 여러 개면 정미시간을 어떻게 잡나?',
+   a:'구간마다 1사이클 동작 열을 적고 횟수를 곱합니다. 샘플 영상 첫 사이클은 NT <b>5.03초</b> / 관측 <b>6.00초</b>로 0.97초 차이이고, 가장 큰 차이는 "부품통에서 지그로 부품 이동"(<b>+0.58초</b>, M5 G1 M5)입니다.',
+   steps:['샘플 영상(30초)과 "샘플 영상용 구간 CSV" 불러오기','구간 표 "동작 열"에 1사이클 코드를 순서대로 입력(예: M5 G1 M5)','Gantt & 표준시간에서 실측 vs MODAPTS 이론 Gap 확인'],
+   open(){
+     if(!pbTpDemo()) return;
+     tpImportSegmentsText(PB_VIDEO_SEGMENTS_CSV,'Playbook-01 PB-08 데모');
+     const built=tpBuildData(); if(!built) return;
+     tpState.data=built; tpRenderAll(); saveWork(); showPanel('tp-results'); }},
+];
+function pbOpen(id){
+  const pb=PLAYBOOK_01.find(x=>x.id===id); if(!pb) return;
+  if(!pbConfirm()) return;
+  pb.open();
+}
+function renderPlaybook(){
+  const el=document.getElementById('pbGrid'); if(!el) return;
+  el.innerHTML=PLAYBOOK_01.map(pb=>`
+    <div class="card pb-card" id="pbCard-${pb.id}">
+      <div class="pb-head"><span class="pb-id">${pb.id}</span><span class="tp-pill">${pb.mode}</span></div>
+      <div class="pb-q">${escHtml(pb.q)}</div>
+      <div class="pb-a">${pb.a}</div>
+      <ol class="pb-steps">${pb.steps.map(x=>`<li>${escHtml(x)}</li>`).join('')}</ol>
+      <div class="pb-foot"><span>샘플 데이터로 바로 열기</span><button class="btn btn-primary btn-sm" onclick="pbOpen('${pb.id}')">▶ 데모 열기</button></div>
+    </div>`).join('');
 }
 // 모든 상수·함수가 정의된 뒤 시작한다(저장값 복원이 뒤쪽 상수를 쓴다).
 initApp();

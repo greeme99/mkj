@@ -28,6 +28,8 @@ function boot(opts = {}) {
       w.downloads = [];
       w.alerts = [];
       w.alert = m => w.alerts.push(m);
+      w.confirms = [];
+      w.confirm = m => { w.confirms.push(m); return w.confirmAnswer !== false; };
     },
   });
   const w = dom.window;
@@ -352,6 +354,47 @@ function rec(id, kind, title, expected, actual, pass, note = '') { results.push(
   w.toggleSidebar(); const col = w.document.body.classList.contains('sidebar-collapsed') && $(w,'sidebarToggle').getAttribute('aria-expanded') === 'false'; w.toggleSidebar();
   w.showPanel('manual'); const manT = txt(w,'manualTitle'); w.showRef(); const refRows = w.document.querySelectorAll('#refTbody tr').length;
   rec('N-19', '정상', '테마 3종·사이드바·매뉴얼·코드표', '테마 적용, 접기 aria 갱신, TP 매뉴얼, 코드 16개', `${th.join('/')}, 접기 ${col}, "${manT}", 코드 ${refRows}개`, th.join() === 'dark,bluegreen,light' && col && manT.includes('Time Prism') && refRows === 16);
+
+  // ── Playbook-01: 데모를 다시 열어 카드의 결론 수치를 확인 ──
+  {
+    const pw = boot();
+    const card = id => txt(pw, 'pbCard-' + id);
+    const act = () => pw.document.querySelector('.panel.active').id;
+    pw.showPanel('playbook');
+    rec('N-35', '정상', 'Playbook-01 메뉴와 사례 카드', '메뉴 1개, 카드 8개(PB-01~08), 각 카드에 데모 열기 버튼',
+      `메뉴 "${txt(pw,'nav-playbook')}", 카드 ${pw.document.querySelectorAll('#pbGrid .pb-card').length}개, 버튼 ${pw.document.querySelectorAll('#pbGrid button').length}개, 화면 ${act()}`,
+      !!$(pw,'nav-playbook') && pw.document.querySelectorAll('#pbGrid .pb-card').length === 8 && pw.document.querySelectorAll('#pbGrid button').length === 8 && act() === 'panel-playbook');
+    pw.pbOpen('PB-01'); let pd = pw.eval('data');
+    rec('PB-01', '정상', '사이클이 표준보다 얼마나 긴가', '카드: 18.00초, 7.68초(1.74배), 효율 57.3%', `동작 ${pd.events.length}개, 실제 ${pd.totalTime}s, 표준 ${pd.stdTime}s, 효율 ${pd.eff}%, 화면 ${act()}`,
+      pd.totalTime === 18 && pd.stdTime === 10.32 && pd.eff === 57.3 && (pd.totalTime - pd.stdTime).toFixed(2) === '7.68' && act() === 'panel-results' && /57\.3%/.test(card('PB-01')));
+    pw.pbOpen('PB-02'); pd = pw.eval('data');
+    const p5 = pd.events.filter(e => e.code === 'P5'); const p5t = p5.reduce((a, e) => a + e.duration, 0);
+    rec('PB-02', '정상', '낭비 동작 우선순위', '카드: 9건 중 P5 5회 25 MOD 3.20초가 1순위', `낭비 ${pd.events.filter(e => e.isWaste).length}건, P5 ${p5.length}회 ${p5.length * 5} MOD ${p5t.toFixed(2)}s, 목록 첫 줄 "${txt(pw,'wasteList').slice(0, 30)}"`,
+      pd.events.filter(e => e.isWaste).length === 9 && p5.length === 5 && p5t.toFixed(2) === '3.20' && /^⚠ 낭비 P5 5회/.test(txt(pw,'wasteList')));
+    pw.pbOpen('PB-03');
+    const roleOk = $(pw,'roleSelect').value === 'engineer' && act() === 'panel-edit';
+    $(pw,'ec3').value = 'P2'; pw.onCodeChange(3); const prev = +(txt(pw,'editSummary').match(/수정 후 효율\s*([\d.]+)/) || [])[1];
+    pw.saveEdits(); pd = pw.eval('data');
+    rec('PB-03', '정상', '코드 수정(P5→P2) 뒤 효율', '카드: 17.67초, 57.3→58.4%', `역할·화면 ${roleOk}, 미리보기 ${prev}%, 저장 후 ${pd.eff}% / ${pd.totalTime}s`, roleOk && prev === 58.4 && pd.eff === 58.4 && pd.totalTime === 17.666);
+    pw.pbOpen('PB-04'); let pt = pw.eval('tpState.data');
+    rec('PB-04', '정상', 'TT를 넘는 작업자', '카드: W-2 31.3초, 편성효율 81.5%', `${txt(pw,'tpBalanceSummary').slice(0, 70)}, 화면 ${act()}`, pt.eff === 81.5 && pt.loads[1].time.toFixed(1) === '31.3' && /과부하 W-2/.test(txt(pw,'tpBalanceSummary')) && act() === 'panel-tp-balance');
+    pw.pbOpen('PB-05'); pt = pw.eval('tpState.data');
+    rec('PB-05', '정상', '자동 재편성 결과', '카드: 92.4%, Cycle 27.6초', `효율 ${pt.eff}%, Cycle ${pt.cycle}s, 부하 ${pt.loads.map(l => l.time.toFixed(1)).join('/')}`, pt.eff === 92.4 && pt.cycle === 27.6 && pt.loads.every(l => l.time <= pt.takt));
+    pw.pbOpen('PB-06');
+    rec('PB-06', '정상', '부품통 20cm 당기기 ROI', '카드: M5→M4, 0.129초, 연간 10.8시간', txt(pw,'tpSimResult').slice(0, 90), /M5[\s\S]*M4/.test(txt(pw,'tpSimResult')) && /0\.129초/.test(txt(pw,'tpSimResult')) && /10\.8시간/.test(txt(pw,'tpSimResult')) && act() === 'panel-tp-sim');
+    pw.pbOpen('PB-07'); pt = pw.eval('tpState.data');
+    const st7 = pt.tasks.reduce((a, x) => a + x.st, 0), nt7 = pt.tasks.reduce((a, x) => a + x.nt, 0);
+    rec('PB-07', '정상', '표준작업조합표 내용', '카드: 13행, NT 88.75초, ST 104.73초', `행 ${pw.document.querySelectorAll('#tpReportTbody tr').length}, NT ${nt7.toFixed(2)}s, ST ${st7.toFixed(2)}s, 화면 ${act()}`,
+      pw.document.querySelectorAll('#tpReportTbody tr').length === 13 && nt7.toFixed(2) === '88.75' && st7.toFixed(2) === '104.73' && act() === 'panel-tp-report');
+    pw.pbOpen('PB-08'); pt = pw.eval('tpState.data');
+    const nt8 = pt.tasks.reduce((a, x) => a + x.nt, 0);
+    rec('PB-08', '정상', '동작 열로 정미시간 잡기', '카드: NT 5.03초 / 관측 6.00초, 최대 차이 +0.58초(M5 G1 M5)', `NT ${nt8.toFixed(2)}s / 관측 ${pt.totalWork}s, 구간1 ${pt.tasks[0].seq.join(' ')} Gap ${pt.tasks[0].gap}s, 화면 ${act()}`,
+      nt8.toFixed(2) === '5.03' && pt.totalWork === 6 && pt.tasks[0].gap === 0.581 && pt.tasks[0].seq.join(' ') === 'M5 G1 M5' && act() === 'panel-tp-results');
+    // 내 작업이 있을 때 데모 열기: 확인 창, 취소하면 그대로
+    const before = pw.eval('tpState.segments.length'); pw.confirms.length = 0; pw.confirmAnswer = false; pw.pbOpen('PB-04');
+    rec('E-24', '예외', '내 작업이 있을 때 데모 열기를 취소', '확인 창이 뜨고, 취소하면 구간·결과 그대로', `확인 창 ${pw.confirms.length}번, 구간 ${before}→${pw.eval('tpState.segments.length')}개`, pw.confirms.length === 1 && pw.eval('tpState.segments.length') === before && before === 5);
+    pw.confirmAnswer = true;
+  }
 
   // 새로고침 후 작업 유지(같은 주소의 저장값을 새 창에 넣어 새로고침을 흉내)
   const url = 'https://greeme99.github.io/mkj/vlm-prism/';
