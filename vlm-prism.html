@@ -522,8 +522,8 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
       <div class="card">
         <div class="card-title">분석 실행</div>
         <div class="flex items-center gap-12">
-          <button class="btn btn-primary" id="analyzeBtn" onclick="startAnalysis()" disabled style="min-width:152px">▶ 분석 시작</button>
-          <div style="font-size:12px;color:var(--text3)" id="analyzeHint">영상을 먼저 업로드하세요.</div>
+          <button class="btn btn-primary" id="analyzeBtn" onclick="startAnalysis()" style="min-width:152px">▶ 분석 시작</button>
+          <div style="font-size:12px;color:var(--text3)" id="analyzeHint">영상을 올리지 않으면 18초 데모 동작으로 분석합니다.</div>
         </div>
         <div id="progressWrap" class="progress-wrap hidden">
           <div class="step-row" id="stepRow"></div>
@@ -589,6 +589,7 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
             <div class="flex gap-8">
               <button class="btn btn-secondary btn-sm" onclick="addEditRow()">+ 행 추가</button>
               <button class="btn btn-success btn-sm" id="saveBtn" onclick="saveEdits()">💾 저장 및 재계산</button>
+              <span id="editHint" role="status" style="font-size:12px;color:var(--red);align-self:center"></span>
             </div>
           </div>
           <div class="table-wrap"><table>
@@ -703,8 +704,8 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
             </div>
           </div>
           <div class="mt-16">
-            <button class="btn btn-primary" id="tpAnalyzeBtn" onclick="tpStartAnalysis()" disabled>▶ Time Prism 분석 실행</button>
-            <span style="font-size:12px;color:var(--text3);margin-left:10px" id="tpAnalyzeHint">영상을 먼저 업로드하세요.</span>
+            <button class="btn btn-primary" id="tpAnalyzeBtn" onclick="tpStartAnalysis()">▶ Time Prism 분석 실행</button>
+            <span style="font-size:12px;color:var(--text3);margin-left:10px" id="tpAnalyzeHint">샘플 구간으로 바로 분석할 수 있습니다. 영상을 올리면 구간을 직접 지정합니다.</span>
           </div>
         </div>
       </div>
@@ -1034,6 +1035,29 @@ const TP_SAMPLE_SEGMENTS=[
 ];
 
 // ═══════════════════════════════════════
+// 공용 도우미: HTML·CSV 이스케이프, 입력 검증 안내
+// ═══════════════════════════════════════
+function escHtml(v){
+  return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function csvCell(v){ return '"'+String(v??'').replace(/"/g,'""')+'"'; }
+function setHint(id,msg,isError){
+  const el=document.getElementById(id); if(!el) return;
+  el.textContent=msg;
+  el.style.color=isError?'var(--red)':'var(--text3)';
+  el.style.fontWeight=isError?'700':'';
+}
+// 숫자 입력 하나를 읽고 범위를 벗어나면 null과 오류 문구를 돌려준다.
+function readNumber(id,{label,min,max,integer,unit=''}){
+  const raw=String(document.getElementById(id).value).trim();
+  const v=Number(raw);
+  const range=max!==undefined?`${min}~${max}${unit}`:`${min}${unit} 이상`;
+  if(raw===''||!Number.isFinite(v)||v<min||(max!==undefined&&v>max)||(integer&&!Number.isInteger(v)))
+    return {value:null,error:`${label}은(는) ${integer?'정수 ':''}${range}로 입력하세요. (입력값: ${raw||'빈 값'})`};
+  return {value:v,error:null};
+}
+
+// ═══════════════════════════════════════
 // State
 // ═══════════════════════════════════════
 let data = null;
@@ -1325,6 +1349,12 @@ const STEP_MSGS=['영상에서 2 FPS로 프레임 추출 중...','Mediapipe 손 
 
 function startAnalysis(){
   const btn=document.getElementById('analyzeBtn');
+  const std=readNumber('stdMods',{label:'표준시간(MOD)',min:1,max:9999,integer:true});
+  if(std.error){ setHint('analyzeHint',std.error,true); return; }
+  const v0=document.getElementById('videoEl');
+  if(v0.src && Number.isFinite(v0.duration) && v0.duration<0.3){
+    setHint('analyzeHint',`영상이 너무 짧습니다(${v0.duration.toFixed(2)}초). 0.3초 이상인 영상을 올리세요.`,true); return;
+  }
   btn.disabled=true; document.getElementById('doneAlert').classList.add('hidden');
   document.getElementById('stepRow').innerHTML=STEPS.map((s,i)=>`
     <div class="step-item" id="step${i}">
@@ -1334,8 +1364,9 @@ function startAnalysis(){
   document.getElementById('progressWrap').classList.remove('hidden');
   runStep(0,()=>{
     const v=document.getElementById('videoEl');
-    const dur=isNaN(v.duration)?18:v.duration;
+    const dur=(v.src && Number.isFinite(v.duration))?v.duration:18;
     data=buildData(dur);
+    setHint('analyzeHint',v.src?'':'영상 없이 18초 데모 동작으로 분석했습니다.',false);
     document.getElementById('doneAlert').classList.remove('hidden');
     btn.disabled=false; btn.textContent='▶ 재분석';
     renderResults(); renderEdit(); renderReport();
@@ -1383,7 +1414,7 @@ function buildData(dur){
   }
   const totalMods=evs.reduce((s,e)=>s+e.mods,0);
   const totalTime=evs[evs.length-1]?.endTime||0;
-  const stdMods=parseInt(document.getElementById('stdMods').value)||80;
+  const stdMods=readNumber('stdMods',{label:'표준시간(MOD)',min:1,max:9999,integer:true}).value??80;
   const stdTime=stdMods*MOD_S;
   return {evs, events:evs, totalMods, totalTime:+totalTime.toFixed(3),
     stdMods, stdTime:+stdTime.toFixed(3), eff:+(stdTime/totalTime*100).toFixed(1),
@@ -1692,7 +1723,7 @@ function renderResTable(events){
   document.getElementById('resTbody').innerHTML=events.map(e=>`<tr class="${e.isWaste?'waste-row':''}">
     <td style="color:var(--text3);font-family:'JetBrains Mono',monospace">${e.id}</td>
     <td><span class="code-badge code-${e.cat}">${e.code}</span></td>
-    <td>${e.desc}</td>
+    <td>${escHtml(e.desc)}</td>
     <td style="font-family:'JetBrains Mono',monospace">${e.mods}</td>
     <td style="font-family:'JetBrains Mono',monospace">${e.duration.toFixed(3)}s</td>
     <td style="font-family:'JetBrains Mono',monospace;color:var(--text3)">${e.startTime.toFixed(3)}</td>
@@ -1712,7 +1743,7 @@ function renderEdit(){
     <tr id="er${i}">
       <td style="color:var(--text3);font-family:'JetBrains Mono',monospace">${e.id}</td>
       <td><select class="edit-select" id="ec${i}" onchange="onCodeChange(${i})">${Object.keys(MODAPTS).map(c=>`<option value="${c}"${c===e.code?' selected':''}>${c}</option>`).join('')}</select></td>
-      <td><input class="edit-input" style="width:192px" id="ed${i}" value="${e.desc}"></td>
+      <td><input class="edit-input" style="width:192px" id="ed${i}" value="${escHtml(e.desc)}"></td>
       <td style="font-family:'JetBrains Mono',monospace" id="em${i}">${e.mods}</td>
       <td style="font-family:'JetBrains Mono',monospace" id="et${i}">${(e.mods*MOD_S).toFixed(3)}</td>
       <td><button class="btn btn-danger btn-sm" onclick="document.getElementById('er${i}').remove();calcEditSum()">삭제</button></td>
@@ -1764,6 +1795,10 @@ function calcEditSum(){
 }
 
 function saveEdits(){
+  if(!document.querySelectorAll('#editTbody tr').length){
+    setHint('editHint','동작 행이 하나도 없습니다. 행을 추가한 뒤 저장하세요.',true); return;
+  }
+  setHint('editHint','',false);
   const evs=[]; let t=0, id=1;
   document.querySelectorAll('#editTbody tr').forEach(tr=>{
     const idx=tr.id.replace('er','');
@@ -1806,7 +1841,7 @@ function renderReport(){
     ['표준 시간',`${stdTime.toFixed(3)}초 (${stdMods} MOD)`],['효율성',`${eff}%`],['낭비 동작',`${wc}건`],
   ];
   document.getElementById('repInfo').innerHTML=
-    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 32px">${infoRows.map(([k,v])=>`<div class="info-row"><span class="info-key">${k}</span><span class="info-val">${v}</span></div>`).join('')}</div>`;
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 32px">${infoRows.map(([k,v])=>`<div class="info-row"><span class="info-key">${k}</span><span class="info-val">${escHtml(v)}</span></div>`).join('')}</div>`;
 
   const maxT=Math.max(totalTime,stdTime)*1.1;
   const diff=totalTime-stdTime;
@@ -1833,7 +1868,7 @@ function renderReport(){
   document.getElementById('repTbody').innerHTML=events.map(e=>`<tr>
     <td style="color:var(--text3);font-family:'JetBrains Mono',monospace">${e.id}</td>
     <td><span class="code-badge code-${e.cat}">${e.code}</span></td>
-    <td>${e.desc}</td>
+    <td>${escHtml(e.desc)}</td>
     <td style="font-family:'JetBrains Mono',monospace">${e.mods}</td>
     <td style="font-family:'JetBrains Mono',monospace">${e.duration.toFixed(3)}</td>
     <td style="font-family:'JetBrains Mono',monospace;color:var(--text3)">${e.startTime.toFixed(3)}</td>
@@ -1950,7 +1985,16 @@ function tpRenderSegments(){
 }
 function tpUpdateSegment(i,key,value){
   const s=tpState.segments[i]; if(!s) return;
-  if(key==='start'||key==='end'){ s[key]=parseFloat(value)||0; s.observed=Math.max(0.1,+(s.end-s.start).toFixed(2)); }
+  if(key==='start'||key==='end'){
+    const v=parseFloat(value);
+    const start=key==='start'?v:s.start, end=key==='end'?v:s.end;
+    if(!Number.isFinite(v)||v<0||end<=start){
+      setHint('tpAnalyzeHint',`구간 #${s.id}: 종료(${Number.isFinite(end)?end:'?'}s)는 시작(${Number.isFinite(start)?start:'?'}s)보다 커야 하고 0 이상이어야 합니다. 이전 값으로 되돌렸습니다.`,true);
+      tpRenderSegments(); return;
+    }
+    s[key]=v; s.observed=+(s.end-s.start).toFixed(2);
+    setHint('tpAnalyzeHint','',false);
+  }
   else if(key==='worker') s.worker=parseInt(value)||1;
   else {
     s[key]=value;
@@ -1967,15 +2011,35 @@ function tpDeleteSegment(i){
   tpRenderSegments();
 }
 function tpStartAnalysis(){
-  if(!tpState.segments.length) tpSeedSegments(false);
-  tpState.data=tpBuildData();
+  if(!tpState.segments.length){
+    setHint('tpAnalyzeHint','계측 구간이 없습니다. 구간을 추가하거나 "샘플 구간 불러오기"를 누르세요.',true); return;
+  }
+  const built=tpBuildData();
+  if(!built) return;
+  tpState.data=built;
+  setHint('tpAnalyzeHint','',false);
   tpRenderAll();
   showPanel('tp-results');
 }
-function tpBuildData(){
-  const allowance=(parseFloat(document.getElementById('tpAllowance').value)||0)/100;
+// TP 입력값 검증. 문제가 있으면 안내하고 null을 돌려준다.
+function tpReadInputs(){
+  const takt=readNumber('tpTaktTime',{label:'목표 택트타임 TT',min:0.1,max:3600,unit:'s'});
+  const allow=readNumber('tpAllowance',{label:'PDF 여유율',min:0,max:35,unit:'%'});
+  const err=takt.error||allow.error;
+  if(err){ setHint('tpAnalyzeHint',err,true); return null; }
   const workers=parseInt(document.getElementById('tpWorkerCount').value)||4;
-  const takt=parseFloat(document.getElementById('tpTaktTime').value)||30;
+  const outside=tpState.segments.filter(s=>s.worker>workers);
+  if(outside.length){
+    const ws=[...new Set(outside.map(s=>'W-'+s.worker))].join('·');
+    setHint('tpAnalyzeHint',`작업자 수(${workers}명)를 넘는 ${ws} 구간 ${outside.length}건이 있습니다. 구간의 작업자를 바꾸거나 라인 밸런싱의 "자동 재편성"을 누르세요.`,true);
+    return null;
+  }
+  return {takt:takt.value,allowance:allow.value/100,workers};
+}
+function tpBuildData(){
+  const input=tpReadInputs();
+  if(!input) return null;
+  const {allowance,workers,takt}=input;
   const basis=document.getElementById('tpStandardBasis').value;
   let cumulative=0;
   const tasks=tpState.segments.map((s,i)=>{
@@ -2001,18 +2065,19 @@ function tpComputeBalance(base){
   const cycle=Math.max(...loads.map(l=>l.time),0.1);
   const eff=totalWork/(workers*cycle)*100;
   const projectDur=Math.max(takt,cycle);
-  let est=0;
-  const floats=tasks.map((t,i)=>{
-    const eft=est+t.observed;
-    const nextStart=tasks[i+1]?eft:projectDur;
-    const lft=projectDur-(tasks.slice(i+1).reduce((s,n)=>s+n.observed,0));
-    const lst=lft-t.observed;
+  // 작업자마다 자기 행 안에서는 순서대로(직렬), 작업자끼리는 동시에(병렬) 진행한다.
+  // EST·EFT = Gantt 행 위치, LFT = 끝(=max(TT, Cycle))에서 같은 행의 뒤 작업을 뺀 시각.
+  const floats=tasks.map(t=>{
+    const row=loads[(Math.max(1,Math.min(workers,t.worker))-1)];
+    const idx=row.items.indexOf(t);
+    const later=row.items.slice(idx+1).reduce((s,n)=>s+n.observed,0);
+    const est=t.rowStart, eft=t.rowEnd;
+    const lft=projectDur-later, lst=lft-t.observed;
+    const nextStart=row.items[idx+1]?row.items[idx+1].rowStart:projectDur;
     const tf=Math.max(0,lft-eft);
     const ff=Math.max(0,nextStart-eft);
     const df=Math.max(0,tf-ff);
-    const out={...t,est:+est.toFixed(2),eft:+eft.toFixed(2),lst:+lst.toFixed(2),lft:+lft.toFixed(2),tf:+tf.toFixed(2),ff:+ff.toFixed(2),df:+df.toFixed(2),critical:tf<0.05};
-    est=eft;
-    return out;
+    return {...t,est:+est.toFixed(2),eft:+eft.toFixed(2),lst:+lst.toFixed(2),lft:+lft.toFixed(2),tf:+tf.toFixed(2),ff:+ff.toFixed(2),df:+df.toFixed(2),critical:tf<0.05};
   });
   return {...base,loads,totalWork:+totalWork.toFixed(2),cycle:+cycle.toFixed(2),eff:+eff.toFixed(1),projectDur:+projectDur.toFixed(2),floats};
 }
@@ -2042,7 +2107,7 @@ function tpRenderResults(){
   const gaps=[...d.tasks].sort((a,b)=>b.gap-a.gap).slice(0,5);
   document.getElementById('tpGapList').innerHTML=gaps.map(t=>`
     <div style="padding:10px 0;border-bottom:1px solid var(--border)">
-      <div class="flex justify-between"><strong>${t.desc}</strong><span style="font-family:'JetBrains Mono',monospace;color:${t.gap>0?'var(--red)':'var(--green)'}">${t.gap>0?'+':''}${t.gap.toFixed(2)}s</span></div>
+      <div class="flex justify-between"><strong>${escHtml(t.desc)}</strong><span style="font-family:'JetBrains Mono',monospace;color:${t.gap>0?'var(--red)':'var(--green)'}">${t.gap>0?'+':''}${t.gap.toFixed(2)}s</span></div>
       <div style="font-size:12px;color:var(--text3)">${TP_TYPES[t.type].label} · ${t.code} · 실측 ${t.observed.toFixed(2)}s / NT ${t.nt.toFixed(3)}s</div>
     </div>`).join('');
   document.getElementById('tpResultTbody').innerHTML=d.tasks.map(t=>`
@@ -2069,7 +2134,7 @@ function tpRenderGantt(){
       const floatInfo=d.floats.find(f=>f.id===t.id);
       const klass=floatInfo?.critical?' cp':'';
       return `<div class="tp-block${klass}" draggable="true" ondragstart="tpDragTask(event,${t.id})" onclick="tpSeekTask(${t.id})"
-        style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%;background:${TP_TYPES[t.type].color}" title="${t.desc} · ${t.observed.toFixed(2)}s">${t.code}</div>`;
+        style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%;background:${TP_TYPES[t.type].color}" title="${escHtml(t.desc)} · ${t.observed.toFixed(2)}s">${t.code}</div>`;
     }).join('');
     return `<div class="tp-worker-row">
       <div class="tp-worker-label">W-${load.worker}</div>
@@ -2085,7 +2150,8 @@ function tpDropTask(e,worker){
   const id=parseInt(e.dataTransfer.getData('text/plain'));
   const seg=tpState.segments.find(s=>s.id===id); if(!seg) return;
   seg.worker=worker;
-  tpState.data=tpBuildData();
+  const built=tpBuildData(); if(!built) return;
+  tpState.data=built;
   tpRenderAll();
 }
 function tpSeekTask(id){
@@ -2118,7 +2184,7 @@ function tpRenderBalance(){
     <div class="${d.eff>=85?'manual-note':'tp-alert'}">편성효율 ${d.eff}% · 목표 ${d.eff>=85?'달성':'미달'} · Cycle ${d.cycle.toFixed(1)}s / TT ${d.takt.toFixed(1)}s ${overloaded.length?`· 과부하 ${overloaded.map(l=>'W-'+l.worker).join(', ')}`:''}</div>`;
   document.getElementById('tpFloatTbody').innerHTML=d.floats.map(f=>`
     <tr class="${f.critical?'waste-row':''}">
-      <td style="font-family:'JetBrains Mono',monospace;color:var(--text3)">${f.id}</td><td>${f.desc}</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--text3)">${f.id}</td><td>${escHtml(f.desc)}</td>
       <td>${f.est.toFixed(2)}</td><td>${f.eft.toFixed(2)}</td><td>${f.lst.toFixed(2)}</td><td>${f.lft.toFixed(2)}</td>
       <td>${f.tf.toFixed(2)}</td><td>${f.ff.toFixed(2)}</td><td>${f.df.toFixed(2)}</td>
       <td>${f.critical?'<span class="waste-tag">CP</span>':f.eft>d.takt?'<span class="waste-tag">TT 초과</span>':'<span style="color:var(--green);font-weight:800;font-size:12px">정상</span>'}</td>
@@ -2140,7 +2206,9 @@ function tpAutoBalance(){
     s.worker=loads[0].worker; loads[0].time+=s.observed;
   });
   tpRenderSegments();
-  tpState.data=tpBuildData();
+  const built=tpBuildData(); if(!built) return;
+  tpState.data=built;
+  setHint('tpAnalyzeHint','',false);
   tpRenderAll();
 }
 function tpModCodeByDistance(cm){
@@ -2188,7 +2256,7 @@ function tpRenderReport(){
       <td>${t.id}</td><td style="font-family:'JetBrains Mono',monospace">${t.start.toFixed(2)}</td>
       <td style="font-family:'JetBrains Mono',monospace">${t.observed.toFixed(2)}</td>
       <td><span class="tp-pill ${TP_TYPES[t.type].cls}">${TP_TYPES[t.type].label}</span></td>
-      <td>${t.desc} <span class="code-badge code-${t.cat}">${t.code}</span></td>
+      <td>${escHtml(t.desc)} <span class="code-badge code-${t.cat}">${t.code}</span></td>
       <td style="font-family:'JetBrains Mono',monospace">${t.cumulative.toFixed(2)}</td>
       <td style="font-family:'JetBrains Mono',monospace">${d.takt.toFixed(1)}</td>
       <td style="font-weight:900;color:${warn==='✕'?'var(--red)':warn==='!'?'var(--amber)':'var(--green)'}">${warn}</td>
@@ -2197,9 +2265,9 @@ function tpRenderReport(){
 }
 function tpExportCSV(){
   const d=tpState.data; if(!d) return;
-  const meta=[`# Time Prism 표준작업조합표`,`# 공정명: ${d.processName}`,`# TT: ${d.takt}s`,`# PDF 여유율: ${(d.allowance*100).toFixed(0)}%`,`# 편성효율: ${d.eff}%`,``];
+  const meta=[`# Time Prism 표준작업조합표`,`# 공정명: ${csvCell(d.processName)}`,`# TT: ${d.takt}s`,`# PDF 여유율: ${(d.allowance*100).toFixed(0)}%`,`# 편성효율: ${d.eff}%`,``];
   const hdr=['#','시작시간(C)','소요시간(D)','분류(E)','작업(F)','누적시간(G)','TT(H)','MODAPTS','NT','ST','작업자'];
-  const rows=d.tasks.map(t=>[t.id,t.start.toFixed(2),t.observed.toFixed(2),TP_TYPES[t.type].label,`"${t.desc}"`,t.cumulative.toFixed(2),d.takt.toFixed(1),t.code,t.nt.toFixed(3),t.st.toFixed(3),`W-${t.worker}`]);
+  const rows=d.tasks.map(t=>[t.id,t.start.toFixed(2),t.observed.toFixed(2),TP_TYPES[t.type].label,csvCell(t.desc),t.cumulative.toFixed(2),d.takt.toFixed(1),t.code,t.nt.toFixed(3),t.st.toFixed(3),`W-${t.worker}`]);
   dl('time_prism_standard_work.csv',[...meta,hdr.join(','),...rows.map(r=>r.join(','))].join('\n'),'text/csv;charset=utf-8');
 }
 function tpExportJSON(){
@@ -2212,11 +2280,11 @@ function tpExportJSON(){
 // ═══════════════════════════════════════
 function exportCSV(){
   if(!data) return;
-  const meta=[`# 공정 동작 분석 보고서`,`# 공정명: ${data.processName}`,`# 작업자: ${data.workerId}`,
+  const meta=[`# 공정 동작 분석 보고서`,`# 공정명: ${csvCell(data.processName)}`,`# 작업자: ${csvCell(data.workerId)}`,
     `# 날짜: ${data.date}`,`# 총 MOD: ${data.totalMods}`,`# 실제 시간: ${data.totalTime.toFixed(3)}s`,
     `# 표준 시간: ${data.stdTime.toFixed(3)}s`,`# 효율성: ${data.eff}%`,``];
   const hdr=['#','MODAPTS 코드','동작 설명','MOD 수','소요 시간(s)','시작 시간(s)','종료 시간(s)','판정'];
-  const rows=data.events.map(e=>[e.id,e.code,`"${e.desc}"`,e.mods,e.duration.toFixed(3),e.startTime.toFixed(3),e.endTime.toFixed(3),e.isWaste?'낭비':'정상']);
+  const rows=data.events.map(e=>[e.id,e.code,csvCell(e.desc),e.mods,e.duration.toFixed(3),e.startTime.toFixed(3),e.endTime.toFixed(3),e.isWaste?'낭비':'정상']);
   dl('modapts_analysis.csv',[...meta,hdr.join(','),...rows.map(r=>r.join(','))].join('\n'),'text/csv;charset=utf-8');
 }
 

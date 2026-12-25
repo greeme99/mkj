@@ -1,5 +1,5 @@
 // vlm-prism E2E 시나리오 하네스 (jsdom)
-// 시나리오 북(vlm-prism/docs/E2E_시나리오북.md)의 44건을 앱의 실제 함수로 다시 실행한다.
+// 시나리오 북(vlm-prism/docs/E2E_시나리오북.md)의 시나리오를 앱의 실제 함수로 다시 실행한다.
 // 실행: 저장소 밖 빈 폴더에서 `npm i jsdom@24` 후
 //       NODE_PATH=<그 폴더>/node_modules node vlm-prism/tests/e2e-harness.js vlm-prism/index.html > result.json
 // 결과: {results:[{id,kind,title,expected,actual,status}], errors:[]} JSON. 약 1분(분석 진행 애니메이션 대기 포함).
@@ -53,9 +53,9 @@ function rec(id, kind, title, expected, actual, pass, note = '') { results.push(
 (async () => {
   // ── MODAPTS 정상 흐름 ──
   let w = boot();
-  rec('N-01', '정상', '첫 화면 상태', 'MODAPTS 탭·업로드 화면, 분석 버튼 비활성, 운영자는 편집 메뉴 잠김',
-    `active=${w.document.querySelector('.panel.active').id}, btn.disabled=${$(w,'analyzeBtn').disabled}, edit.pointer=${$(w,'nav-edit').style.pointerEvents}`,
-    w.document.querySelector('.panel.active').id === 'panel-upload' && $(w,'analyzeBtn').disabled && $(w,'nav-edit').style.pointerEvents === 'none');
+  rec('N-01', '정상', '첫 화면 상태', 'MODAPTS 탭·업로드 화면, 분석 버튼 사용 가능(데모 안내), 운영자는 편집 메뉴 잠김',
+    `active=${w.document.querySelector('.panel.active').id}, btn.disabled=${$(w,'analyzeBtn').disabled}, 안내 "${txt(w,'analyzeHint')}", edit.pointer=${$(w,'nav-edit').style.pointerEvents}`,
+    w.document.querySelector('.panel.active').id === 'panel-upload' && !$(w,'analyzeBtn').disabled && /데모/.test(txt(w,'analyzeHint')) && $(w,'nav-edit').style.pointerEvents === 'none');
 
   fakeVideo(w, 'videoEl', 20);
   rec('N-02', '정상', '영상 업로드 메타 표시', '해상도·길이·예상 프레임(20s×2FPS=40) 표시, 분석 버튼 활성',
@@ -118,7 +118,7 @@ function rec(id, kind, title, expected, actual, pass, note = '') { results.push(
   w.exportCSV();
   const csv = w.downloads.pop().content;
   const csvLine = csv.split('\n').find(l => l.startsWith('2,'));
-  rec('E-07', '예외', 'CSV에서 따옴표·쉼표 설명이 한 칸으로 유지', '열 8개', `${csvLine} → ${csvLine.split(',').length}열(단순 split)`, /"부품 ""A"" 쥐기, 확인"/.test(csvLine), 'CSV 따옴표 이스케이프 없음');
+  rec('E-07', '예외', 'CSV에서 따옴표·쉼표 설명이 한 칸으로 유지', '설명 칸이 "부품 ""A"" 쥐기, 확인" 한 칸', csvLine, /"부품 ""A"" 쥐기, 확인"/.test(csvLine), 'CSV 따옴표 이스케이프 없음');
 
   rec('N-09', '정상', '저장 후 결과·보고서 갱신', '보고서 효율 = 결과 효율', `결과 ${d.eff}%, 보고서 "${(txt(w,'repTime').match(/[\d.]+%/) || [''])[0]}"`, txt(w,'repTime').includes(d.eff + '%'));
 
@@ -138,14 +138,23 @@ function rec(id, kind, title, expected, actual, pass, note = '') { results.push(
 
   // ── 입력값 예외 ──
   w = boot(); fakeVideo(w, 'videoEl', 20);
-  $(w,'stdMods').value = '0'; d = await analyze(w);
-  rec('E-03', '예외', '표준시간 0 MOD 입력', '입력 오류 안내(또는 0 그대로 반영)', `stdMods=${d.stdMods}, 표준 ${d.stdTime}s`, d.stdMods === 0 || w.alerts.length > 0, 'parseInt(0)||80 으로 조용히 80 대체');
-  $(w,'stdMods').value = '-40'; d = await analyze(w);
-  rec('E-08', '예외', '표준시간 음수 입력', '거부·안내', `stdMods=${d.stdMods}, 효율 ${d.eff}%`, d.stdMods > 0);
+  // 입력 오류는 분석을 막고 안내해야 한다(data가 만들어지지 않음).
+  const blocked = (w, hintId) => ({ d: w.eval('data'), hint: txt(w, hintId) });
+  $(w,'stdMods').value = '0'; d = await analyze(w); let b = blocked(w, 'analyzeHint');
+  rec('E-03', '예외', '표준시간 0 MOD 입력', '분석을 막고 입력 오류 안내', d ? `stdMods=${d.stdMods}, 표준 ${d.stdTime}s` : `분석 안 함, 안내 "${b.hint}"`, !d && /표준시간/.test(b.hint), 'parseInt(0)||80 으로 조용히 80 대체');
+  $(w,'stdMods').value = '-40'; d = await analyze(w); b = blocked(w, 'analyzeHint');
+  rec('E-08', '예외', '표준시간 음수 입력', '거부·안내', d ? `stdMods=${d.stdMods}, 효율 ${d.eff}%` : `분석 안 함, 안내 "${b.hint}"`, !d && /표준시간/.test(b.hint));
+  $(w,'stdMods').value = '80';
 
   w = boot(); fakeVideo(w, 'videoEl', 0.2);
   d = await analyze(w);
-  rec('B-05', '경계', '아주 짧은 영상(0.2s)', '동작 0건 안내, 효율 숫자 아님 표시 없음', `동작 ${d.events.length}건, 효율 ${d.eff}`, Number.isFinite(d.eff) && !/Infinity|NaN/.test(txt(w,'kpiGrid')));
+  rec('B-05', '경계', '아주 짧은 영상(0.2s)', '분석을 막고 "너무 짧음" 안내(효율 Infinity·NaN 없음)', d ? `동작 ${d.events.length}건, 효율 ${d.eff}` : `분석 안 함, 안내 "${txt(w,'analyzeHint')}"`,
+    (!d && /짧/.test(txt(w,'analyzeHint'))) || (d && Number.isFinite(d.eff) && !/Infinity|NaN/.test(txt(w,'kpiGrid'))));
+
+  // 영상 없이 데모 분석(MODAPTS)
+  w = boot(); d = await analyze(w);
+  rec('N-20', '정상', '영상 없이 데모 분석(MODAPTS)', '18초 데모 동작으로 결과 화면, 안내 문구', d ? `동작 ${d.events.length}건, 실제 ${d.totalTime}s, 안내 "${txt(w,'analyzeHint')}"` : '분석 안 됨',
+    !!d && d.dur === 18 && /데모/.test(txt(w,'analyzeHint')));
 
   // ── Time Prism ──
   w = boot();
@@ -188,10 +197,13 @@ function rec(id, kind, title, expected, actual, pass, note = '') { results.push(
   rec('N-16', '정상', '자동 재편성으로 편성효율 개선', `${effSeed}% 보다 높음, 85% 목표 비교`, `${effSeed}% → ${t.eff}% (Cycle ${t.cycle}s)`, t.eff > effSeed);
 
   // 작업자 수 축소
-  w.tpSeedSegments(); $(w,'tpWorkerCount').value = '2'; w.tpStartAnalysis(); t = w.eval('tpState.data');
+  w.tpSeedSegments(); w.eval('tpState.data=null'); $(w,'tpWorkerCount').value = '2'; w.tpStartAnalysis(); t = w.eval('tpState.data');
   const segW = w.eval('tpState.segments').filter(s => s.worker > 2).length;
-  rec('E-09', '예외', '작업자 수 4→2로 줄였을 때', '범위 밖 구간(W-3·W-4) 안내 또는 재배치 요청', `W-3·4 구간 ${segW}건이 경고 없이 W-2로 합산(W-2 부하 ${t.loads[1].time.toFixed(1)}s), 구간표는 여전히 W-3/W-4`,
-    segW === 0 || w.alerts.length > 0 || /작업자/.test(txt(w,'tpAnalyzeHint')));
+  rec('E-09', '예외', '작업자 수 4→2로 줄였을 때', '범위 밖 구간(W-3·W-4) 안내 또는 재배치 요청', t ? `W-3·4 구간 ${segW}건이 경고 없이 W-2로 합산(W-2 부하 ${t.loads[1].time.toFixed(1)}s)` : `분석 안 함, 안내 "${txt(w,'tpAnalyzeHint')}"`,
+    !t && /작업자 수\(2명\)/.test(txt(w,'tpAnalyzeHint')));
+  w.tpAutoBalance(); t = w.eval('tpState.data');
+  rec('N-21', '정상', '작업자 2명으로 자동 재편성', '모든 구간이 W-1·W-2로 재배치되고 결과 표시', t ? `W-1 ${t.loads[0].time.toFixed(1)}s / W-2 ${t.loads[1].time.toFixed(1)}s, 효율 ${t.eff}%` : '결과 없음',
+    !!t && t.loads.length === 2 && w.eval('tpState.segments').every(s => s.worker <= 2));
   $(w,'tpWorkerCount').value = '4';
 
   // 구간 종료<시작
@@ -201,17 +213,19 @@ function rec(id, kind, title, expected, actual, pass, note = '') { results.push(
   // 모든 구간 삭제 후 분석
   while (w.eval('tpState.segments.length')) w.tpDeleteSegment(0);
   w.tpStartAnalysis();
-  rec('E-14', '예외', '구간을 모두 지운 뒤 분석', '"구간이 없습니다" 안내', `구간 ${w.eval('tpState.segments.length')}건(샘플 자동 재적재), 화면 ${w.document.querySelector('.panel.active').id}`,
-    w.eval('tpState.segments.length') === 0, '사용자가 지운 구간을 샘플로 조용히 되살림');
+  rec('E-14', '예외', '구간을 모두 지운 뒤 분석', '"구간이 없습니다" 안내', `구간 ${w.eval('tpState.segments.length')}건, 안내 "${txt(w,'tpAnalyzeHint')}"`,
+    w.eval('tpState.segments.length') === 0 && /구간이 없습니다/.test(txt(w,'tpAnalyzeHint')), '사용자가 지운 구간을 샘플로 조용히 되살림');
 
   // TT 0
-  w.tpSeedSegments(); $(w,'tpTaktTime').value = '0'; w.tpStartAnalysis(); t = w.eval('tpState.data');
-  rec('E-15', '예외', 'TT 0 입력', '입력 오류 안내', `TT ${t.takt}s로 계산`, t.takt === 0 || w.alerts.length > 0, '||30 으로 조용히 대체');
+  w.tpSeedSegments(); w.eval('tpState.data=null'); $(w,'tpTaktTime').value = '0'; w.tpStartAnalysis(); t = w.eval('tpState.data');
+  rec('E-15', '예외', 'TT 0 입력', '분석을 막고 입력 오류 안내', t ? `TT ${t.takt}s로 계산` : `분석 안 함, 안내 "${txt(w,'tpAnalyzeHint')}"`, !t && /택트타임/.test(txt(w,'tpAnalyzeHint')), '||30 으로 조용히 대체');
   $(w,'tpTaktTime').value = '30';
 
   // 여유율 경계
-  $(w,'tpAllowance').value = '50'; w.tpStartAnalysis(); t = w.eval('tpState.data');
-  rec('B-03', '경계', 'PDF 여유율 범위(0~35%) 밖 50% 입력', '35%로 제한 또는 안내', `${(t.allowance * 100).toFixed(0)}% 적용`, t.allowance <= 0.35);
+  w.eval('tpState.data=null'); $(w,'tpAllowance').value = '50'; w.tpStartAnalysis(); t = w.eval('tpState.data');
+  rec('B-03', '경계', 'PDF 여유율 범위(0~35%) 밖 50% 입력', '분석을 막고 범위 안내', t ? `${(t.allowance * 100).toFixed(0)}% 적용` : `분석 안 함, 안내 "${txt(w,'tpAnalyzeHint')}"`, (t && t.allowance <= 0.35) || (!t && /여유율/.test(txt(w,'tpAnalyzeHint'))));
+  $(w,'tpAllowance').value = '35'; w.tpStartAnalysis(); t = w.eval('tpState.data');
+  rec('B-10', '경계', 'PDF 여유율 상한 35% 입력', '35% 그대로 적용', t ? `${(t.allowance * 100).toFixed(0)}% 적용` : `분석 안 함 "${txt(w,'tpAnalyzeHint')}"`, !!t && Math.abs(t.allowance - 0.35) < 1e-9);
   $(w,'tpAllowance').value = '18';
   w.tpStartAnalysis(); t = w.eval('tpState.data');
   const stdCalc = txt(w, 'tpStdCalc');
