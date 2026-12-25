@@ -1351,6 +1351,7 @@ function startAnalysis(){
   const btn=document.getElementById('analyzeBtn');
   const std=readNumber('stdMods',{label:'표준시간(MOD)',min:1,max:9999,integer:true});
   if(std.error){ setHint('analyzeHint',std.error,true); return; }
+  setHint('analyzeHint','분석 중...',false);
   const v0=document.getElementById('videoEl');
   if(v0.src && Number.isFinite(v0.duration) && v0.duration<0.3){
     setHint('analyzeHint',`영상이 너무 짧습니다(${v0.duration.toFixed(2)}초). 0.3초 이상인 영상을 올리세요.`,true); return;
@@ -2031,7 +2032,12 @@ function tpReadInputs(){
   const outside=tpState.segments.filter(s=>s.worker>workers);
   if(outside.length){
     const ws=[...new Set(outside.map(s=>'W-'+s.worker))].join('·');
-    setHint('tpAnalyzeHint',`작업자 수(${workers}명)를 넘는 ${ws} 구간 ${outside.length}건이 있습니다. 구간의 작업자를 바꾸거나 라인 밸런싱의 "자동 재편성"을 누르세요.`,true);
+    setHint('tpAnalyzeHint',`작업자 수(${workers}명)를 넘는 ${ws} 구간 ${outside.length}건이 있습니다. 구간의 작업자를 바꾸거나 옆 버튼으로 ${workers}명에 맞게 다시 나누세요.`,true);
+    const fix=document.createElement('button');
+    fix.className='btn btn-secondary btn-sm'; fix.id='tpRebalanceFix'; fix.style.marginLeft='8px';
+    fix.textContent=`자동 재편성 후 분석`;
+    fix.onclick=()=>{ tpAutoBalance(); if(tpState.data) showPanel('tp-results'); };
+    document.getElementById('tpAnalyzeHint').appendChild(fix);
     return null;
   }
   return {takt:takt.value,allowance:allow.value/100,workers};

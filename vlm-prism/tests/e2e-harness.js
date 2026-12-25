@@ -201,9 +201,9 @@ function rec(id, kind, title, expected, actual, pass, note = '') { results.push(
   const segW = w.eval('tpState.segments').filter(s => s.worker > 2).length;
   rec('E-09', '예외', '작업자 수 4→2로 줄였을 때', '범위 밖 구간(W-3·W-4) 안내 또는 재배치 요청', t ? `W-3·4 구간 ${segW}건이 경고 없이 W-2로 합산(W-2 부하 ${t.loads[1].time.toFixed(1)}s)` : `분석 안 함, 안내 "${txt(w,'tpAnalyzeHint')}"`,
     !t && /작업자 수\(2명\)/.test(txt(w,'tpAnalyzeHint')));
-  w.tpAutoBalance(); t = w.eval('tpState.data');
-  rec('N-21', '정상', '작업자 2명으로 자동 재편성', '모든 구간이 W-1·W-2로 재배치되고 결과 표시', t ? `W-1 ${t.loads[0].time.toFixed(1)}s / W-2 ${t.loads[1].time.toFixed(1)}s, 효율 ${t.eff}%` : '결과 없음',
-    !!t && t.loads.length === 2 && w.eval('tpState.segments').every(s => s.worker <= 2));
+  const fixBtn = $(w, 'tpRebalanceFix'); if (fixBtn) fixBtn.click(); t = w.eval('tpState.data');
+  rec('N-21', '정상', '안내 옆 "자동 재편성 후 분석" 버튼(작업자 2명)', '모든 구간이 W-1·W-2로 재배치되고 결과 화면 표시', t ? `W-1 ${t.loads[0].time.toFixed(1)}s / W-2 ${t.loads[1].time.toFixed(1)}s, 효율 ${t.eff}%` : '결과 없음',
+    !!fixBtn && !!t && t.loads.length === 2 && w.eval('tpState.segments').every(s => s.worker <= 2) && w.document.querySelector('.panel.active').id === 'panel-tp-results');
   $(w,'tpWorkerCount').value = '4';
 
   // 구간 종료<시작
