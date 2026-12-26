@@ -404,6 +404,65 @@ function rec(id, kind, title, expected, actual, pass, note = '') { results.push(
       tops.length > 0 && tops[tops.length - 1] === 0 && (!se || winTops.includes(0)) && act() === 'panel-tp-balance');
   }
 
+  // ── Playbook-02: 수요 변동·라인 재편성 what-if (데모를 다시 열어 카드의 결론 수치를 확인) ──
+  {
+    const qw = boot({ url: 'https://greeme99.github.io/mkj/vlm-prism/' });
+    const act = () => qw.document.querySelector('.panel.active').id;
+    const sumK = (d, k) => d.tasks.reduce((a, x) => a + x[k], 0);
+    const loadsTxt = d => d.loads.map(l => l.time.toFixed(1)).join('/');
+    const cmpRow = k => [...qw.document.querySelectorAll('#tpCompareTbody tr')].map(r => [...r.children].map(c => c.textContent.trim())).find(r => r[0] === k) || [];
+    qw.showPanel('playbook');
+    const tab1 = `${txt(qw,'pbTitle').slice(0, 11)} / 01 ${$(qw,'pbSection-01').classList.contains('active')}`;
+    qw.showPlaybookTab('02');
+    rec('N-36', '정상', 'Playbook 메뉴 01·02 탭', '메뉴 "Playbook 현장 사례", 탭 01(카드 8)·02(카드 8), 탭을 누르면 제목·카드 묶음이 바뀜',
+      `메뉴 "${txt(qw,'nav-playbook')}", ${tab1} → 02 ${$(qw,'pbSection-02').classList.contains('active')}(01 ${$(qw,'pbSection-01').classList.contains('active')}), 제목 "${txt(qw,'pbTitle').slice(0, 11)}", 카드 ${qw.document.querySelectorAll('#pbGrid .pb-card').length}/${qw.document.querySelectorAll('#pbGrid2 .pb-card').length}`,
+      /Playbook 현장 사례/.test(txt(qw,'nav-playbook')) && $(qw,'pbSection-02').classList.contains('active') && !$(qw,'pbSection-01').classList.contains('active') &&
+      /^Playbook-02/.test(txt(qw,'pbTitle')) && $(qw,'pbTab-02').classList.contains('active') && qw.document.querySelectorAll('#pbGrid .pb-card').length === 8 && qw.document.querySelectorAll('#pbGrid2 .pb-card').length === 8);
+    qw.pbOpen('PB2-01'); let q = qw.eval('tpState.data');
+    rec('PB2-01', '정상', 'TT 25초에 4명으로 되나', '카드: 이론 최소 5명, 4명 재편성 Cycle 27.6초 > 25초',
+      `${q.workers}명 Cycle ${q.cycle}s / TT ${q.takt}s, "${txt(qw,'tpMinWorkers')}", 안내 ${$(qw,'tpNeedWorkers') ? '있음' : '없음'}, 화면 ${act()}`,
+      q.workers === 4 && q.takt === 25 && q.cycle === 27.6 && /= 5명/.test(txt(qw,'tpMinWorkers')) && /최소 5명이 필요/.test(txt(qw,'tpNeedWorkers')) && /목표 미달/.test(txt(qw,'tpBalanceSummary')) && act() === 'panel-tp-balance');
+    qw.pbOpen('PB2-02'); q = qw.eval('tpState.data');
+    rec('PB2-02', '정상', 'TT 25초에 5명 재편성', '카드: 96.7%, Cycle 21.1초, 부하 18.5/21.0/20.6/20.8/21.1', `${q.workers}명 효율 ${q.eff}%, Cycle ${q.cycle}s, 부하 ${loadsTxt(q)}`,
+      q.workers === 5 && q.eff === 96.7 && q.cycle === 21.1 && loadsTxt(q) === '18.5/21.0/20.6/20.8/21.1' && /목표 달성/.test(txt(qw,'tpBalanceSummary')));
+    qw.pbOpen('PB2-03'); q = qw.eval('tpState.data');
+    rec('PB2-03', '정상', 'TT 18초는 사람만 늘려서 되나', '카드: 압입 18.5초 한 구간이 TT 초과, 7명이어도 Cycle 18.5초', `${q.workers}명 Cycle ${q.cycle}s / TT ${q.takt}s, 경고 "${txt(qw,'tpLongTaskAlert').slice(0, 40)}"`,
+      q.workers === 7 && q.cycle === 18.5 && /압입 장비 가동 18\.5s/.test(txt(qw,'tpLongTaskAlert')) && /목표 미달/.test(txt(qw,'tpBalanceSummary')));
+    qw.pbOpen('PB2-04');
+    rec('PB2-04', '정상', '자동 재편성 효과를 개선 전과 비교', '카드: 효율 81.5→92.4(+10.9%p), Cycle 31.3→27.6(−3.7), 과부하 1→0', `효율 ${cmpRow('편성효율').slice(1).join(' ')}, Cycle ${cmpRow('Cycle').slice(1).join(' ')}, 과부하 ${cmpRow('과부하 인원').slice(1).join(' ')}`,
+      cmpRow('편성효율').join('|') === '편성효율|81.5%|92.4%|+10.9%p' && cmpRow('Cycle').join('|') === 'Cycle|31.3s|27.6s|-3.7s' && cmpRow('과부하 인원').join('|') === '과부하 인원|1명|0명|-1명' && act() === 'panel-tp-balance');
+    qw.pbOpen('PB2-05'); q = qw.eval('tpState.data');
+    rec('PB2-05', '정상', '과중 작업 25%면 표준시간', '카드: 여유율 25, ST 104.73→110.94(+6.21), NT 88.75 그대로', `여유율 ${$(qw,'tpAllowance').value}, NT ${sumK(q,'nt').toFixed(2)}, ST ${sumK(q,'st').toFixed(2)}, 비교 ${cmpRow('표준시간 ST').slice(1).join(' ')}`,
+      $(qw,'tpAllowance').value === '25' && sumK(q,'nt').toFixed(2) === '88.75' && sumK(q,'st').toFixed(2) === '110.94' && cmpRow('표준시간 ST').join('|') === '표준시간 ST|104.73s|110.94s|+6.21s' && act() === 'panel-tp-results');
+    qw.pbOpen('PB2-06'); q = qw.eval('tpState.data');
+    rec('PB2-06', '정상', 'MODAPTS NT와 실측 기준 NT 차이', '카드: 실측 NT 102.00(ST 120.36) vs MODAPTS 88.75(104.73)', `기준 ${q.basis}, NT ${sumK(q,'nt').toFixed(2)}, ST ${sumK(q,'st').toFixed(2)}, 비교 ${cmpRow('표준시간 ST').slice(1).join(' ')}`,
+      q.basis === 'rating' && sumK(q,'nt').toFixed(2) === '102.00' && sumK(q,'st').toFixed(2) === '120.36' && cmpRow('표준시간 ST')[1] === '104.73s' && /실측 기준 NT/.test(txt(qw,'tpKpiGrid')));
+    qw.pbOpen('PB2-07'); q = qw.eval('tpState.data');
+    rec('PB2-07', '정상', '한 구간만 옮겨 과부하 풀기', '카드: 방향 조정 W-2→W-3, W-2 25.5초·W-3 28.2초, 90.4%', `부하 ${loadsTxt(q)}, 효율 ${q.eff}%, 과부하 ${q.loads.filter(l => l.time > q.takt).length}명`,
+      loadsTxt(q) === '25.3/25.5/28.2/23.0' && q.eff === 90.4 && q.loads.every(l => l.time <= q.takt) && cmpRow('과부하 인원')[3] === '-1명');
+    qw.pbOpen('PB2-08'); q = qw.eval('tpState.data');
+    rec('PB2-08', '정상', '재편성안을 CSV로 넘겨 그대로 재현', '카드: 13구간·5명·96.7%', `"${txt(qw,'tpSegHint')}", ${q.tasks.length}구간, ${q.workers}명, ${q.eff}%, 부하 ${loadsTxt(q)}`,
+      q.tasks.length === 13 && q.workers === 5 && q.eff === 96.7 && loadsTxt(q) === '18.5/21.0/20.6/20.8/21.1' && /구간 13개를 불러왔습니다/.test(txt(qw,'tpSegHint')));
+    // 결함 D-17 회귀: TT를 넘는데 효율만 85% 이상이면 "목표 달성"으로 보이던 문제
+    qw.pbOpen('PB-04'); $(qw,'tpTaktTime').value = '18'; $(qw,'tpWorkerCount').value = '5'; qw.tpAutoBalance(); q = qw.eval('tpState.data');
+    rec('B-16', '경계', 'TT 초과인데 편성효율 85% 이상', '"목표 미달"과 TT보다 긴 구간 경고(효율만 보고 달성 처리하지 않음)', `효율 ${q.eff}%, Cycle ${q.cycle}s / TT ${q.takt}s, "${txt(qw,'tpBalanceSummary').slice(0, 40)}", 경고 ${$(qw,'tpLongTaskAlert') ? '있음' : '없음'}`,
+      q.eff >= 85 && q.cycle > q.takt && /목표 미달/.test(txt(qw,'tpBalanceSummary')) && !!$(qw,'tpLongTaskAlert'));
+    // 결함 D-18 회귀: 작업자 6~8명 검토
+    const opts = [...$(qw,'tpWorkerCount').options].map(o => o.value).join(',');
+    const ok6 = qw.tpImportSegmentsText('start,end,type,level,code,worker\n0,5,manual,reach,M5,6\n5,9,manual,grasp,G1,8', '6명 CSV');
+    const segSel = ([...(qw.document.querySelector('#tpSegmentTbody tr')?.querySelectorAll('select') || [])].pop() || { options: [] }).options.length;
+    const bad9 = qw.tpImportSegmentsText('start,end,type,level,code,worker\n0,5,manual,reach,M5,9', '9명 CSV');
+    rec('E-25', '예외', '작업자 6~8명 라인과 범위 밖 작업자', '인원 2~8명 선택, CSV W-6·W-8 불러옴, W-9는 "(1~8)" 안내', `인원 ${opts}, W-6·8 ${ok6 ? '불러옴' : '거부'}, 구간 표 작업자 선택 ${segSel}개, W-9 ${bad9 ? '불러옴' : '거부'}: "${txt(qw,'tpSegHint').slice(0, 50)}"`,
+      opts === '2,3,4,5,6,7,8' && ok6 === true && segSel === 8 && bad9 === false && /\(1~8\)/.test(txt(qw,'tpSegHint')));
+    // 기준안은 새로고침 뒤에도 남는다
+    qw.pbOpen('PB2-04');
+    const savedQ = qw.localStorage.getItem('vlmPrism.v1');
+    const qw2 = boot({ url: 'https://greeme99.github.io/mkj/vlm-prism/', storage: { 'vlmPrism.v1': savedQ || '' } }); qw2.showPanel('tp-balance');
+    const rowsQ2 = [...qw2.document.querySelectorAll('#tpCompareTbody tr')].map(r => [...r.children].map(c => c.textContent.trim()).join('|'));
+    rec('N-37', '정상', '개선 전 기준안 저장·새로고침·지우기', '새로고침 뒤에도 비교표 유지, "기준 지우기"로 안내 문구로 돌아감', `새로고침 후 비교 ${rowsQ2.length}행(${(rowsQ2.find(r => r.startsWith('편성효율')) || '').replace(/\|/g, ' ')})`,
+      rowsQ2.length === 6 && rowsQ2.includes('편성효율|81.5%|92.4%|+10.9%p') && (qw2.tpClearBaseline(), !qw2.document.getElementById('tpCompareTbody') && /개선 전 기준 저장/.test(txt(qw2,'tpCompare'))));
+  }
+
   // 새로고침 후 작업 유지(같은 주소의 저장값을 새 창에 넣어 새로고침을 흉내)
   const url = 'https://greeme99.github.io/mkj/vlm-prism/';
   let p1 = boot({ url });
