@@ -2718,6 +2718,12 @@ function pbOpen(id){
   const pb=PLAYBOOK_01.find(x=>x.id===id); if(!pb) return;
   if(!pbConfirm()) return;
   pb.open();
+  pbScrollTop();
+}
+// 데모를 연 화면은 맨 위부터 보여 준다(이전 화면의 스크롤 위치를 쓰지 않음).
+function pbScrollTop(){
+  const c=document.querySelector('.content'); if(c) c.scrollTop=0;
+  try{ window.scrollTo(0,0); }catch(e){}
 }
 function renderPlaybook(){
   const el=document.getElementById('pbGrid'); if(!el) return;
