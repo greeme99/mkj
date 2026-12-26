@@ -398,6 +398,12 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
 .pb-q{font-size:15px;font-weight:800;line-height:1.45;color:var(--text)}
 .pb-a{padding:10px 12px;border-radius:8px;background:rgba(var(--primary-rgb),.08);border:1px solid rgba(var(--primary-rgb),.2);font-size:13px;color:var(--text);line-height:1.55}
 .pb-steps{margin:0;padding-left:18px;font-size:12px;color:var(--text2);line-height:1.7}
+.tp-need-row{margin-top:8px;font-size:12px;color:var(--text2)}
+.tp-compare-empty{font-size:13px;color:var(--text2);line-height:1.6}
+.tp-compare-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--text3);margin-bottom:10px}
+.tp-compare-table td,.tp-compare-table th{text-align:right}
+.tp-compare-table td:first-child,.tp-compare-table th:first-child{text-align:left}
+.pb-tabs{margin-bottom:16px}
 .pb-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;font-size:11px;color:var(--text3)}
 .seq-input{width:140px;font-family:'JetBrains Mono',monospace}
 .seq-badges{display:inline-flex;flex-wrap:wrap;gap:3px;vertical-align:middle}
@@ -484,7 +490,7 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
     <div class="nav-item nav-timeprism hidden" id="nav-tp-sim" onclick="showPanel('tp-sim')"><span class="nav-icon">🏗️</span> 3D ROI 시뮬레이션</div>
     <div class="nav-item nav-timeprism hidden" id="nav-tp-report" onclick="showPanel('tp-report')"><span class="nav-icon">📤</span> 표준작업표 출력</div>
     <div class="nav-section">참고</div>
-    <div class="nav-item" id="nav-playbook" onclick="showPanel('playbook')"><span class="nav-icon">🧭</span> Playbook-01 현장 사례</div>
+    <div class="nav-item" id="nav-playbook" onclick="showPanel('playbook')"><span class="nav-icon">🧭</span> Playbook 현장 사례</div>
     <div class="nav-item" id="nav-manual" onclick="showPanel('manual')"><span class="nav-icon">📘</span> 사용자 매뉴얼</div>
     <div class="nav-item nav-modapts" id="nav-ref" onclick="showRef()"><span class="nav-icon">📖</span> MODAPTS 코드표</div>
   </nav>
@@ -716,7 +722,7 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
             <div class="form-group">
               <label class="form-label">작업자 수</label>
               <select class="form-input" id="tpWorkerCount">
-                <option value="2">2명</option><option value="3">3명</option><option value="4" selected>4명</option><option value="5">5명</option>
+                <option value="2">2명</option><option value="3">3명</option><option value="4" selected>4명</option><option value="5">5명</option><option value="6">6명</option><option value="7">7명</option><option value="8">8명</option>
               </select>
             </div>
             <div class="form-group">
@@ -817,10 +823,17 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
         <div class="card">
           <div class="section-header">
             <div class="section-title">편성효율 목표 85% 게이지</div>
-            <button class="btn btn-primary btn-sm" onclick="tpAutoBalance()">자동 재편성</button>
+            <div class="flex" style="gap:8px;flex-wrap:wrap">
+              <button class="btn btn-secondary btn-sm" id="tpBaselineBtn" onclick="tpSaveBaseline()">개선 전 기준 저장</button>
+              <button class="btn btn-primary btn-sm" onclick="tpAutoBalance()">자동 재편성</button>
+            </div>
           </div>
           <div class="tp-gauge"><div class="tp-gauge-fill" id="tpEffGauge"></div></div>
           <div id="tpBalanceSummary" style="margin-top:12px"></div>
+        </div>
+        <div class="card" id="tpCompareCard">
+          <div class="card-title">개선 전후 비교</div>
+          <div id="tpCompare"></div>
         </div>
         <div class="card">
           <div class="card-title">Forward/Backward Pass 여유시간 계산</div>
@@ -891,16 +904,21 @@ video{width:100%;border-radius:10px;background:#000;max-height:280px;object-fit:
       </div>
     </div>
 
-    <!-- ■ PANEL: Playbook-01 ■ -->
+    <!-- ■ PANEL: Playbook 01·02 ■ -->
     <div class="panel" id="panel-playbook">
       <div class="manual-hero">
         <div>
-          <div class="manual-title">Playbook-01 · 조립 라인 동작분석·편성 현장 사례</div>
-          <div class="manual-sub">현장에서 자주 받는 질문 8가지를 샘플 데이터로 바로 열어 봅니다. 결론의 수치는 E2E 시나리오(PB-01~08)가 매번 다시 계산해 확인합니다.</div>
+          <div class="manual-title" id="pbTitle">Playbook-01 · 조립 라인 동작분석·편성 현장 사례</div>
+          <div class="manual-sub" id="pbSub"></div>
+        </div>
+        <div class="manual-tabs pb-tabs" role="tablist">
+          <button class="manual-tab active" id="pbTab-01" role="tab" onclick="showPlaybookTab('01')">01 · 기본 분석</button>
+          <button class="manual-tab" id="pbTab-02" role="tab" onclick="showPlaybookTab('02')">02 · 수요 변동·재편성</button>
         </div>
       </div>
       <div class="manual-note" style="margin-bottom:16px">"데모 열기"는 지금 화면의 분석 결과·계측 구간을 샘플로 바꿉니다. 내 작업을 남기려면 먼저 보고서·구간 CSV로 저장하세요.</div>
-      <div class="pb-grid" id="pbGrid"></div>
+      <div class="manual-section active" id="pbSection-01"><div class="pb-grid" id="pbGrid"></div></div>
+      <div class="manual-section" id="pbSection-02"><div class="pb-grid" id="pbGrid2"></div></div>
     </div>
 
     <!-- ■ PANEL: Manual ■ -->
@@ -1118,9 +1136,11 @@ let data = null;
 let currentAppMode = 'modapts';
 let barCh = null, pieCh = null;
 let currentTheme = 'light';
+const TP_MAX_WORKERS=8;
 let tpState = {
   segments: [],
   data: null,
+  baseline: null,
   markStart: null,
   markEnd: null,
   previewTimer: null,
@@ -1328,6 +1348,7 @@ function tpManualAppHtml(){
       <div class="manual-list">
         <div class="manual-step"><div class="manual-step-title">Gantt 드래그 편성</div><div class="manual-step-body">Gantt &amp; 표준시간 화면에서 작업 블록을 다른 작업자 행으로 드래그하면 작업자별 부하, 편성효율, TF·FF·DF가 즉시 재계산됩니다.</div></div>
         <div class="manual-step"><div class="manual-step-title">라인 밸런싱 확인</div><div class="manual-step-body">라인 밸런싱 메뉴에서 편성효율 85% 목표 달성 여부, TT 초과 작업자, 주공정선(CP), 전체여유·자유여유·의존여유를 확인합니다.</div></div>
+        <div class="manual-step"><div class="manual-step-title">인원 산정·개선 전후 비교</div><div class="manual-step-body">라인 밸런싱 요약에 이론 최소 인원(작업 합계 ÷ TT, 올림)과 TT보다 긴 구간 경고가 나옵니다. "개선 전 기준 저장"을 누른 뒤 TT·인원·배정·여유율·분석 기준을 바꾸면 "개선 전후 비교" 표에서 Cycle·편성효율·과부하 인원·표준시간 변화를 봅니다. 작업자는 최대 8명까지 지정합니다. 사례는 Playbook 현장 사례 → 02 탭에 있습니다.</div></div>
         <div class="manual-step"><div class="manual-step-title">3D ROI 시뮬레이션</div><div class="manual-step-body">부품통 거리와 개선 후 거리를 조정하면 이동 거리 변화가 MODAPTS 이동 코드 변화로 환산되고, 사이클당 절감시간과 연간 환산 효과가 표시됩니다.</div></div>
         <div class="manual-step"><div class="manual-step-title">표준작업표 출력</div><div class="manual-step-body">표준작업표 출력 메뉴에서 시작시간(C), 소요시간(D), 분류(E), 작업(F), 누적시간(G), TT(H) 구조의 표준작업조합표를 CSV, JSON, PDF로 저장합니다.</div></div>
       </div>
@@ -2096,7 +2117,7 @@ function tpRenderSegments(){
       <td><select class="edit-select" onchange="tpUpdateSegment(${i},'code',this.value)">${tpCodeOptions(s.level,s.code)}</select></td>
       <td><input class="edit-input seq-input" value="${escHtml((s.seq||[]).join(' '))}" placeholder="${s.code}" title="예: M5 G1 M4 P5 · 비우면 대표 코드 ${s.code}" onchange="tpUpdateSegment(${i},'seq',this.value)"></td>
       <td><input class="edit-input" style="width:58px" type="number" min="1" max="999" step="1" value="${s.reps||1}" onchange="tpUpdateSegment(${i},'reps',this.value)"></td>
-      <td><select class="edit-select" onchange="tpUpdateSegment(${i},'worker',this.value)">${[1,2,3,4,5].map(w=>`<option value="${w}"${w===s.worker?' selected':''}>W-${w}</option>`).join('')}</select></td>
+      <td><select class="edit-select" onchange="tpUpdateSegment(${i},'worker',this.value)">${Array.from({length:TP_MAX_WORKERS},(_,k)=>k+1).map(w=>`<option value="${w}"${w===s.worker?' selected':''}>W-${w}</option>`).join('')}</select></td>
       <td><button class="btn btn-danger btn-sm" onclick="tpDeleteSegment(${i})">삭제</button></td>
     </tr>`).join('');
   saveWork();
@@ -2144,7 +2165,7 @@ function tpSegmentsFromCsv(text){
     else if(!type) errs.push(`${line}행: 분류 "${get('type')}"`);
     else if(!level) errs.push(`${line}행: Level 1 "${get('level')}"`);
     else if(!MODAPTS[code]) errs.push(`${line}행: MODAPTS 코드 "${get('code')}"`);
-    else if(!(worker>=1&&worker<=5)) errs.push(`${line}행: 작업자 "${get('worker')}"(1~5)`);
+    else if(!(worker>=1&&worker<=TP_MAX_WORKERS)) errs.push(`${line}행: 작업자 "${get('worker')}"(1~${TP_MAX_WORKERS})`);
     else if(seqR.error) errs.push(`${line}행: 동작 열 "${get('seq')}"`);
     else if(reps!==null&&!(Number.isInteger(reps)&&reps>=1&&reps<=999)) errs.push(`${line}행: 횟수 "${get('reps')}"(1~999 정수)`);
     else {
@@ -2173,10 +2194,13 @@ function tpImportSegmentsFile(e){
   rd.readAsText(f,'utf-8');
   e.target.value='';
 }
+function tpSegmentsCsvText(){
+  const rows=tpState.segments.map(s=>[s.start.toFixed(2),s.end.toFixed(2),s.type,s.level,s.code,(s.seq||[]).join(' '),s.reps||1,s.worker,csvCell(s.desc)].join(','));
+  return ['# Time Prism 계측 구간 (type: '+Object.keys(TP_TYPES).join('/')+', level: '+Object.keys(TP_LEVELS).join('/')+')',TP_SEG_CSV_HEADER.join(','),...rows].join('\n');
+}
 function tpExportSegmentsCSV(){
   if(!tpState.segments.length){ setHint('tpSegHint','저장할 구간이 없습니다.',true); return; }
-  const rows=tpState.segments.map(s=>[s.start.toFixed(2),s.end.toFixed(2),s.type,s.level,s.code,(s.seq||[]).join(' '),s.reps||1,s.worker,csvCell(s.desc)].join(','));
-  dl('time_prism_segments.csv',['# Time Prism 계측 구간 (type: '+Object.keys(TP_TYPES).join('/')+', level: '+Object.keys(TP_LEVELS).join('/')+')',TP_SEG_CSV_HEADER.join(','),...rows].join('\n'),'text/csv;charset=utf-8');
+  dl('time_prism_segments.csv',tpSegmentsCsvText(),'text/csv;charset=utf-8');
   setHint('tpSegHint',`구간 ${tpState.segments.length}개를 CSV로 저장했습니다.`,false);
 }
 
@@ -2193,7 +2217,7 @@ function saveWork(){
   try{
     ls.setItem(SAVE_KEY,JSON.stringify({v:1,savedAt:new Date().toISOString(),fields,
       theme:currentTheme,role:document.getElementById('roleSelect').value,mode:currentAppMode,
-      data,tpSegments:tpState.segments,tpAnalyzed:!!tpState.data}));
+      data,tpSegments:tpState.segments,tpAnalyzed:!!tpState.data,tpBaseline:tpState.baseline}));
   }catch(e){}
 }
 function restoreWork(){
@@ -2206,6 +2230,7 @@ function restoreWork(){
     if(w.theme&&document.getElementById('themeBtn-'+w.theme)) setTheme(w.theme);
     if(w.role) document.getElementById('roleSelect').value=w.role;
     if(Array.isArray(w.tpSegments)) tpState.segments=w.tpSegments;
+    tpState.baseline=w.tpBaseline&&typeof w.tpBaseline==='object'?w.tpBaseline:null;
     if(w.data&&Array.isArray(w.data.events)&&w.data.events.length){
       data=w.data;
       renderResults(); renderEdit(); renderReport();
@@ -2445,8 +2470,16 @@ function tpRenderBalance(){
   document.getElementById('tpBalContent').classList.remove('hidden');
   document.getElementById('tpEffGauge').style.width=Math.min(100,d.eff).toFixed(1)+'%';
   const overloaded=d.loads.filter(l=>l.time>d.takt);
+  const ok=d.eff>=85&&!overloaded.length;
+  const need=tpMinWorkers(d), longOnes=d.tasks.filter(t=>t.observed>d.takt);
+  const advice=[];
+  if(longOnes.length) advice.push(`<div class="tp-alert" id="tpLongTaskAlert" style="margin-top:8px">TT ${d.takt.toFixed(1)}s보다 긴 구간 ${longOnes.length}개: ${longOnes.map(t=>`${escHtml(t.desc)} ${t.observed.toFixed(1)}s`).join(', ')}. 한 구간은 한 사람이 끝까지 하므로 사람을 늘리거나 다시 나눠도 TT 안에 들어오지 않습니다. 설비 시간 단축, 설비 병렬화, 구간 분할을 검토하세요.</div>`);
+  else if(d.workers<need) advice.push(`<div class="tp-alert" id="tpNeedWorkers" style="margin-top:8px">작업 합계 ${d.totalWork.toFixed(1)}s ÷ TT ${d.takt.toFixed(1)}s = ${(d.totalWork/d.takt).toFixed(2)} → 최소 ${need}명이 필요합니다(지금 ${d.workers}명). 작업자 수를 ${need}명으로 늘리고 자동 재편성하세요.</div>`);
+  else if(overloaded.length) advice.push(`<div class="manual-note" id="tpNeedWorkers" style="margin-top:8px">인원(${d.workers}명)은 이론 최소 ${need}명 이상입니다. "자동 재편성"으로 부하를 다시 나누면 TT 안에 들어올 수 있습니다.</div>`);
   document.getElementById('tpBalanceSummary').innerHTML=`
-    <div class="${d.eff>=85?'manual-note':'tp-alert'}">편성효율 ${d.eff}% · 목표 ${d.eff>=85?'달성':'미달'} · Cycle ${d.cycle.toFixed(1)}s / TT ${d.takt.toFixed(1)}s ${overloaded.length?`· 과부하 ${overloaded.map(l=>'W-'+l.worker).join(', ')}`:''}</div>`;
+    <div class="${ok?'manual-note':'tp-alert'}">편성효율 ${d.eff}% · 목표 ${ok?'달성':'미달'} · Cycle ${d.cycle.toFixed(1)}s / TT ${d.takt.toFixed(1)}s ${overloaded.length?`· 과부하 ${overloaded.map(l=>'W-'+l.worker).join(', ')}`:''}</div>
+    <div class="tp-need-row" id="tpMinWorkers">이론 최소 인원 ⌈${d.totalWork.toFixed(1)}s ÷ TT ${d.takt.toFixed(1)}s⌉ = <b>${need}명</b> · 지금 ${d.workers}명</div>${advice.join('')}`;
+  tpRenderCompare();
   document.getElementById('tpFloatTbody').innerHTML=d.floats.map(f=>`
     <tr class="${f.critical?'waste-row':''}">
       <td style="font-family:'JetBrains Mono',monospace;color:var(--text3)">${f.id}</td><td>${escHtml(f.desc)}</td>
@@ -2461,6 +2494,48 @@ function tpRenderBalance(){
       <div class="cmp-bar"><div class="cmp-fill" style="width:${pct.toFixed(1)}%;background:${l.time>d.takt?'var(--red)':'var(--primary)'}"></div></div>
     </div>`;
   }).join('');
+}
+function tpMinWorkers(d){ return Math.max(1,Math.ceil(d.totalWork/d.takt-1e-9)); }
+function tpSnapshot(d){
+  const st=d.tasks.reduce((a,t)=>a+t.st,0), nt=d.tasks.reduce((a,t)=>a+t.nt,0);
+  return {workers:d.workers,takt:d.takt,cycle:d.cycle,eff:d.eff,over:d.loads.filter(l=>l.time>d.takt).length,
+    st:+st.toFixed(3),nt:+nt.toFixed(3),basis:d.basis,allowance:d.allowance,loads:d.loads.map(l=>+l.time.toFixed(1)),
+    savedAt:new Date().toLocaleString('ko-KR')};
+}
+function tpSaveBaseline(){
+  if(!tpState.data){ return; }
+  tpState.baseline=tpSnapshot(tpState.data);
+  tpRenderCompare(); saveWork();
+}
+function tpClearBaseline(){ tpState.baseline=null; tpRenderCompare(); saveWork(); }
+// 개선 전(기준안)과 지금 분석을 나란히 비교한다.
+function tpRenderCompare(){
+  const el=document.getElementById('tpCompare'); if(!el) return;
+  const b=tpState.baseline, d=tpState.data;
+  if(!b||!d){
+    el.innerHTML=`<div class="tp-compare-empty">개선안을 시험하기 전에 <b>"개선 전 기준 저장"</b>을 누르면, 이후 TT·인원·배정·여유율을 바꿀 때마다 여기에서 개선 전과 비교합니다.</div>`;
+    return;
+  }
+  const c=tpSnapshot(d);
+  const row=(k,a,n,unit,better,dec=1,dUnit=unit)=>{
+    const diff=+(n-a).toFixed(dec);
+    const good=diff===0?null:(better==='up'?diff>0:diff<0);
+    const col=good===null?'var(--text3)':good?'var(--green)':'var(--red)';
+    return `<tr><td>${k}</td><td>${a.toFixed(dec)}${unit}</td><td><b>${n.toFixed(dec)}${unit}</b></td><td style="color:${col};font-weight:800">${diff>0?'+':''}${diff.toFixed(dec)}${dUnit}</td></tr>`;
+  };
+  el.innerHTML=`
+    <div class="tp-compare-head"><span>기준안: ${escHtml(b.savedAt||'')} · ${b.workers}명 · TT ${b.takt}s</span><button class="btn btn-secondary btn-sm" onclick="tpClearBaseline()">기준 지우기</button></div>
+    <div class="table-wrap"><table class="tp-compare-table">
+      <thead><tr><th>항목</th><th>개선 전</th><th>지금</th><th>변화</th></tr></thead>
+      <tbody id="tpCompareTbody">
+        ${row('작업자 수',b.workers,c.workers,'명','none',0)}
+        ${row('TT',b.takt,c.takt,'s','none',1)}
+        ${row('Cycle',b.cycle,c.cycle,'s','down',1)}
+        ${row('편성효율',b.eff,c.eff,'%','up',1,'%p')}
+        ${row('과부하 인원',b.over,c.over,'명','down',0)}
+        ${row('표준시간 ST',b.st,c.st,'s','down',2)}
+      </tbody>
+    </table></div>`;
 }
 function tpAutoBalance(){
   const workers=parseInt(document.getElementById('tpWorkerCount').value)||4;
@@ -2667,6 +2742,7 @@ function pbModaptsDemo(){
 function pbTpDemo(){
   if(currentAppMode!=='timeprism') switchAppMode('timeprism');
   pbSetDefaults(['tpProcessName','tpTaktTime','tpWorkerCount','tpIntensity','tpAllowance','tpStandardBasis']);
+  tpState.baseline=null;
   tpSeedSegments();
   const built=tpBuildData(); if(!built) return false;
   tpState.data=built; setHint('tpAnalyzeHint','',false); tpRenderAll(); saveWork();
@@ -2714,8 +2790,67 @@ const PLAYBOOK_01=[
      const built=tpBuildData(); if(!built) return;
      tpState.data=built; tpRenderAll(); saveWork(); showPanel('tp-results'); }},
 ];
+// Playbook-02: 수요 변동·라인 재편성 what-if. 모두 타이어 조립 라인 13구간 샘플(작업 합계 102.0초)에서 시작한다.
+function pbTpWhatIf(fields){
+  if(!pbTpDemo()) return false;
+  Object.entries(fields||{}).forEach(([id,v])=>{ const el=document.getElementById(id); if(el) el.value=v; });
+  const built=tpBuildData(); if(!built) return false;
+  tpState.data=built; tpRenderAll(); saveWork();
+  return true;
+}
+const PLAYBOOK_02=[
+  {id:'PB2-01',mode:'Time Prism',q:'수요가 늘어 TT가 30초에서 25초가 되면 지금 4명으로 되나?',
+   a:'안 됩니다. 작업 합계 102.0초 ÷ 25초 = 4.08이라 <b>이론 최소 5명</b>이 필요합니다. 4명으로 자동 재편성해도 Cycle <b>27.6초</b>로 TT 25초를 넘습니다.',
+   steps:['Time Prism 설정에서 목표 TT를 25로 바꾸고 분석 실행','라인 밸런싱 → "자동 재편성"','요약의 "이론 최소 인원"과 과부하 작업자 확인'],
+   open(){ pbTpWhatIf({tpTaktTime:'25'}); tpAutoBalance(); showPanel('tp-balance'); }},
+  {id:'PB2-02',mode:'Time Prism',q:'TT 25초에 5명으로 늘리면 몇 %까지 올라가나?',
+   a:'5명 자동 재편성 후 편성효율 <b>96.7%</b>, Cycle <b>21.1초</b>로 모두 TT 25초 안에 들어옵니다(부하 18.5/21.0/20.6/20.8/21.1초).',
+   steps:['작업자 수를 5명으로 바꾸기','라인 밸런싱 → "자동 재편성"','작업자별 부하 막대가 모두 TT 선 안쪽인지 확인'],
+   open(){ pbTpWhatIf({tpTaktTime:'25',tpWorkerCount:'5'}); tpAutoBalance(); showPanel('tp-balance'); }},
+  {id:'PB2-03',mode:'Time Prism',q:'TT를 18초까지 줄이려면 사람만 늘리면 되나?',
+   a:'아닙니다. "압입 장비 가동" 한 구간이 <b>18.5초</b>로 TT보다 깁니다. 7명으로 늘려도 Cycle은 18.5초 아래로 내려가지 않으니, 설비 시간 단축이나 압입기 병렬화가 먼저입니다.',
+   steps:['TT 18초, 작업자 7명으로 바꾸고 자동 재편성','요약의 "TT보다 긴 구간" 경고 확인','표준작업조합표에서 ✕ 표시된 구간 확인'],
+   open(){ pbTpWhatIf({tpTaktTime:'18',tpWorkerCount:'7'}); tpAutoBalance(); showPanel('tp-balance'); }},
+  {id:'PB2-04',mode:'Time Prism',q:'자동 재편성 효과를 개선 전과 나란히 보여 주려면?',
+   a:'"개선 전 기준 저장" 뒤 자동 재편성하면 비교표에 편성효율 <b>81.5 → 92.4% (+10.9%p)</b>, Cycle <b>31.3 → 27.6초 (−3.7초)</b>, 과부하 <b>1 → 0명</b>이 나옵니다.',
+   steps:['샘플 13구간을 TT 30초·4명으로 분석','라인 밸런싱 → "개선 전 기준 저장"','"자동 재편성" 뒤 "개선 전후 비교" 표 확인'],
+   open(){ pbTpWhatIf({}); tpSaveBaseline(); tpAutoBalance(); showPanel('tp-balance'); pbScrollTo('tpCompareCard'); }},
+  {id:'PB2-05',mode:'Time Prism',q:'작업 강도를 "과중 25%"로 보면 표준시간이 얼마나 늘어나나?',
+   a:'여유율이 18% → <b>25%</b>로 바뀌어 표준시간이 104.73초 → <b>110.94초</b>(+6.21초) 늘어납니다. NT 88.75초는 그대로입니다.',
+   steps:['기본 조건으로 분석 후 "개선 전 기준 저장"','작업 강도를 "과중 작업 25%"로 바꾸면 PDF 여유율이 25로 맞춰짐','다시 분석해 ST와 비교표의 표준시간 변화 확인'],
+   open(){ pbTpWhatIf({}); tpSaveBaseline(); document.getElementById('tpIntensity').value='0.25'; tpSyncAllowance(); tpStartAnalysis(); showPanel('tp-results'); }},
+  {id:'PB2-06',mode:'Time Prism',q:'MODAPTS 이론 NT와 실측 기준 NT는 얼마나 다른가?',
+   a:'같은 13구간에서 실측 기준 NT <b>102.00초</b>(ST 120.36초), MODAPTS 이론 NT <b>88.75초</b>(ST 104.73초)입니다. 13.25초 차이는 관측 시간에 섞인 동작 낭비·대기입니다.',
+   steps:['분석 기준 "MODAPTS 이론 NT"로 분석 후 기준 저장','분석 기준을 "실측 평균 × 레이팅"으로 바꿔 다시 분석','KPI의 NT·ST와 구간별 Gap 비교'],
+   open(){ pbTpWhatIf({}); tpSaveBaseline(); document.getElementById('tpStandardBasis').value='rating'; tpStartAnalysis(); showPanel('tp-results'); }},
+  {id:'PB2-07',mode:'Time Prism',q:'자동 재편성 없이 한 구간만 옮겨 W-2 과부하를 풀 수 있나?',
+   a:'W-2의 "방향 조정"(5.8초)을 W-3으로 옮기면 W-2 <b>25.5초</b>, W-3 <b>28.2초</b>로 과부하가 사라지고 편성효율 <b>90.4%</b>가 됩니다. 사람 이동은 한 구간뿐입니다.',
+   steps:['샘플 13구간을 TT 30초·4명으로 분석','Gantt에서 W-2의 R2(방향 조정) 블록을 W-3 줄로 끌기','라인 밸런싱의 부하·과부하 표시 확인'],
+   open(){ pbTpWhatIf({}); tpSaveBaseline(); const s=tpState.segments.find(x=>x.desc==='방향 조정'); if(s) s.worker=3; tpRenderSegments(); tpStartAnalysis(); showPanel('tp-balance'); }},
+  {id:'PB2-08',mode:'Time Prism',q:'재편성한 배정을 다른 PC나 다음 교대로 그대로 넘기려면?',
+   a:'구간 CSV에 작업자 배정까지 들어갑니다. 5명 재편성안을 CSV로 저장했다가 다시 불러와 분석하면 <b>13구간·96.7%</b>가 그대로 나옵니다.',
+   steps:['PB2-02 재편성안에서 영상 계측 → "구간 CSV 저장"','다른 PC에서 "구간 CSV 불러오기", TT 25초·5명 입력','분석 실행 후 편성효율이 같은지 확인'],
+   open(){ pbTpWhatIf({tpTaktTime:'25',tpWorkerCount:'5'}); tpAutoBalance(); const csv=tpSegmentsCsvText(); tpState.segments=[]; tpImportSegmentsText(csv,'재편성안 CSV'); tpStartAnalysis(); showPanel('tp-results'); }},
+];
+const PLAYBOOK_TABS={
+  '01':{title:'Playbook-01 · 조립 라인 동작분석·편성 현장 사례',sub:'현장에서 자주 받는 질문 8가지를 샘플 데이터로 바로 열어 봅니다. 결론의 수치는 E2E 시나리오(PB-01~08)가 매번 다시 계산해 확인합니다.'},
+  '02':{title:'Playbook-02 · 수요 변동·라인 재편성 what-if',sub:'TT·인원·여유율·배정을 바꿨을 때의 결과를 개선 전과 비교합니다. 결론의 수치는 E2E 시나리오(PB2-01~08)가 매번 다시 계산해 확인합니다.'},
+};
+let currentPlaybookTab='01';
+function showPlaybookTab(tab){
+  if(!PLAYBOOK_TABS[tab]) tab='01';
+  currentPlaybookTab=tab;
+  ['01','02'].forEach(k=>{
+    document.getElementById('pbTab-'+k)?.classList.toggle('active',k===tab);
+    document.getElementById('pbTab-'+k)?.setAttribute('aria-selected',String(k===tab));
+    document.getElementById('pbSection-'+k)?.classList.toggle('active',k===tab);
+  });
+  const t=document.getElementById('pbTitle'), sub=document.getElementById('pbSub');
+  if(t) t.textContent=PLAYBOOK_TABS[tab].title;
+  if(sub) sub.textContent=PLAYBOOK_TABS[tab].sub;
+}
 function pbOpen(id){
-  const pb=PLAYBOOK_01.find(x=>x.id===id); if(!pb) return;
+  const pb=[...PLAYBOOK_01,...PLAYBOOK_02].find(x=>x.id===id); if(!pb) return;
   if(!pbConfirm()) return;
   pb.open();
   pbScrollTop();
@@ -2726,8 +2861,13 @@ function pbScrollTop(){
   const se=document.scrollingElement; if(se) se.scrollTop=0;
 }
 function renderPlaybook(){
-  const el=document.getElementById('pbGrid'); if(!el) return;
-  el.innerHTML=PLAYBOOK_01.map(pb=>`
+  pbRenderGrid('pbGrid',PLAYBOOK_01);
+  pbRenderGrid('pbGrid2',PLAYBOOK_02);
+  showPlaybookTab(currentPlaybookTab);
+}
+function pbRenderGrid(gridId,list){
+  const el=document.getElementById(gridId); if(!el) return;
+  el.innerHTML=list.map(pb=>`
     <div class="card pb-card" id="pbCard-${pb.id}">
       <div class="pb-head"><span class="pb-id">${pb.id}</span><span class="tp-pill">${pb.mode}</span></div>
       <div class="pb-q">${escHtml(pb.q)}</div>
