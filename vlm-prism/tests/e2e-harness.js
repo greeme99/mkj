@@ -487,6 +487,9 @@ function rec(id, kind, title, expected, actual, pass, note = '') { results.push(
   rec('N-32', '정상', '모바일 폭(≤760px) 레이아웃 규칙', '헤더 줄바꿈·사이드바 가로 메뉴·입력 1열', `@media(max-width:760px) ${/@media\(max-width:760px\)/.test(html)}`,
     /@media\(max-width:760px\)\{[\s\S]*?\.sidebar\{width:auto;flex-direction:row[\s\S]*?\.form-grid\{grid-template-columns:1fr\}/.test(html));
 
+  rec('N-38', '정상', '모바일 폭에서 Playbook·매뉴얼 탭', '제목 아래로 탭 줄을 내리고 탭 글자는 한 줄', `.manual-hero 세로 배치 ${/@media\(max-width:760px\)\{[\s\S]*?\.manual-hero\{flex-direction:column/.test(html)}, 탭 줄바꿈 금지 ${/@media\(max-width:760px\)\{[\s\S]*?\.manual-tab\{white-space:nowrap\}/.test(html)}`,
+    /@media\(max-width:760px\)\{[\s\S]*?\.manual-hero\{flex-direction:column[\s\S]*?\.manual-tab\{white-space:nowrap\}/.test(html));
+
   console.log(JSON.stringify({ results, errors: [...new Set(errors)].slice(0, 10) }, null, 1));
   process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });
