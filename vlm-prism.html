@@ -2723,7 +2723,7 @@ function pbOpen(id){
 // 데모를 연 화면은 맨 위부터 보여 준다(이전 화면의 스크롤 위치를 쓰지 않음).
 function pbScrollTop(){
   const c=document.querySelector('.content'); if(c) c.scrollTop=0;
-  try{ window.scrollTo(0,0); }catch(e){}
+  const se=document.scrollingElement; if(se) se.scrollTop=0;
 }
 function renderPlaybook(){
   const el=document.getElementById('pbGrid'); if(!el) return;

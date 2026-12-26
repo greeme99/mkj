@@ -397,10 +397,11 @@ function rec(id, kind, title, expected, actual, pass, note = '') { results.push(
     // 데모를 연 화면은 맨 위부터(스크롤 위치 초기화)
     const contentEl = pw.document.querySelector('.content'); const tops = [];
     Object.defineProperty(contentEl, 'scrollTop', { configurable: true, get: () => 0, set: v => tops.push(v) });
-    const winTops = []; pw.scrollTo = (x, y) => winTops.push(y);
+    const winTops = []; const se = pw.document.scrollingElement;
+    if (se) Object.defineProperty(se, 'scrollTop', { configurable: true, get: () => 0, set: v => winTops.push(v) });
     pw.pbOpen('PB-05');
-    rec('B-15', '경계', '스크롤한 뒤 데모 열기', '열린 화면의 스크롤을 맨 위(0)로', `본문 스크롤 설정 [${tops.join(',')}], 창 스크롤 [${winTops.join(',')}], 화면 ${act()}`,
-      tops.length > 0 && tops[tops.length - 1] === 0 && winTops.includes(0) && act() === 'panel-tp-balance');
+    rec('B-15', '경계', '스크롤한 뒤 데모 열기', '열린 화면의 스크롤을 맨 위(0)로', `본문 스크롤 설정 [${tops.join(',')}], 문서 스크롤 [${se ? winTops.join(',') : '없음'}], 화면 ${act()}`,
+      tops.length > 0 && tops[tops.length - 1] === 0 && (!se || winTops.includes(0)) && act() === 'panel-tp-balance');
   }
 
   // 새로고침 후 작업 유지(같은 주소의 저장값을 새 창에 넣어 새로고침을 흉내)
