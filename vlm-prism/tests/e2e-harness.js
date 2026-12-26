@@ -394,6 +394,14 @@ function rec(id, kind, title, expected, actual, pass, note = '') { results.push(
     const before = pw.eval('tpState.segments.length'); pw.confirms.length = 0; pw.confirmAnswer = false; pw.pbOpen('PB-04');
     rec('E-24', '예외', '내 작업이 있을 때 데모 열기를 취소', '확인 창이 뜨고, 취소하면 구간·결과 그대로', `확인 창 ${pw.confirms.length}번, 구간 ${before}→${pw.eval('tpState.segments.length')}개`, pw.confirms.length === 1 && pw.eval('tpState.segments.length') === before && before === 5);
     pw.confirmAnswer = true;
+    // 데모를 연 화면은 맨 위부터(스크롤 위치 초기화)
+    const contentEl = pw.document.querySelector('.content'); const tops = [];
+    Object.defineProperty(contentEl, 'scrollTop', { configurable: true, get: () => 0, set: v => tops.push(v) });
+    const winTops = []; const se = pw.document.scrollingElement;
+    if (se) Object.defineProperty(se, 'scrollTop', { configurable: true, get: () => 0, set: v => winTops.push(v) });
+    pw.pbOpen('PB-05');
+    rec('B-15', '경계', '스크롤한 뒤 데모 열기', '열린 화면의 스크롤을 맨 위(0)로', `본문 스크롤 설정 [${tops.join(',')}], 문서 스크롤 [${se ? winTops.join(',') : '없음'}], 화면 ${act()}`,
+      tops.length > 0 && tops[tops.length - 1] === 0 && (!se || winTops.includes(0)) && act() === 'panel-tp-balance');
   }
 
   // 새로고침 후 작업 유지(같은 주소의 저장값을 새 창에 넣어 새로고침을 흉내)
